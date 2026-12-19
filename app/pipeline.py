@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable, Optional
 from urllib.parse import quote
 
+from app.cv import score_cv_fit
 from app.data_store import (
     GAP_PENALTY,
     KNOWN_LOCATIONS,
@@ -401,6 +402,15 @@ def run_opportunity_search(
             dist = float(dm.get("distance_km", dist))
             left = int(dm.get("days_left", left))
             det_score = int(dm.get("match_score", det_score))
+        if req.cv:
+            cv_score, cv_why, missing, coach_tip = score_cv_fit(opp, req.cv)
+            nearby = opp.work_mode == "remote" or dist <= 5
+            if nearby:
+                cv_why.append("Remote" if opp.work_mode == "remote" else f"Close to you ({dist:.1f} km)")
+            # With a typed search too, the CV and the request each count for half
+            det_score = round((cv_score + det_score) / 2) if req.query.strip() else cv_score + (4 if nearby else 0)
+            det_score = max(5, min(99, det_score))
+            why = cv_why[:4] or [f"{opp.field} opportunity in {opp.neighborhood}"]
         matches.append(
             OpportunityMatch(
                 **opp.model_dump(),
@@ -423,7 +433,8 @@ def run_opportunity_search(
     # ── Stage 3: Nosana GPUs (Encouraging Open-Model Coach Tips) ─────────────
     t2 = time.perf_counter()
     top = matches[:3]
-    if top and not demo_active and (nosana_fn is not ask_nosana or (is_configured("NOSANA_API_KEY") and is_configured("NOSANA_MODEL"))):
+    # Gaps found in a CV stay on this server, so CV-based tips are written locally and not by Nosana
+    if top and not req.cv and not demo_active and (nosana_fn is not ask_nosana or (is_configured("NOSANA_API_KEY") and is_configured("NOSANA_MODEL"))):
         try:
             brief = json.dumps(
                 [{"id": m.id, "title": m.title, "org": m.organization, "missing": m.missing_requirements} for m in top]
@@ -473,9 +484,13 @@ def run_opportunity_search(
             SponsorStepTrace(
                 sponsor="Nosana",
                 action="Open-model fit coaching",
-                mode="demo" if top else "skipped",
+                mode="skipped" if req.cv or not top else "demo",
                 latency_ms=int((time.perf_counter() - t2) * 1000),
-                summary=f"Prepared encouraging coach tips for top {len(top)} matches (demo mode).",
+                summary=(
+                    "Not used: tips based on your CV are written on this server."
+                    if req.cv
+                    else f"Prepared encouraging coach tips for top {len(top)} matches (demo mode)."
+                ),
             )
         )
 
@@ -590,6 +605,35 @@ def generate_application_draft(
     )
 
 
+_MONTH = (
+    r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|"
+    r"Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+
+
+def _find_interview_date(text: str, today: Optional[date] = None) -> Optional[str]:
+    """Find YYYY-MM-DD, '23 December 2026' or 'Dec 23, 2026'. Without a year, pick the next such day."""
+    ref = today or date.today()
+    iso_m = re.search(r"\b(20\d{2})-(\d{2})-(\d{2})\b", text)
+    dmy_m = re.search(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+{_MONTH}\b\s*,?\s*(20\d{{2}})?\b", text, re.I)
+    mdy_m = re.search(rf"\b{_MONTH}\s+(\d{{1,2}})(?:st|nd|rd|th)?\b\s*,?\s*(20\d{{2}})?\b", text, re.I)
+    try:
+        if iso_m:
+            return date(*(int(g) for g in iso_m.groups())).isoformat()
+        if dmy_m:
+            day, mon, yr = dmy_m.groups()
+        elif mdy_m:
+            mon, day, yr = mdy_m.groups()
+        else:
+            return None
+        found = datetime.strptime(f"{day} {mon[:3].title()} {yr or ref.year}", "%d %b %Y").date()
+        if not yr and found < ref:
+            found = found.replace(year=ref.year + 1)
+        return found.isoformat()
+    except ValueError:
+        return None
+
+
 def _parse_interview_locally(text: str) -> InterviewEvent:
     """Deterministic fallback parser for common interview invitation emails."""
     clean = " ".join(text.split())
@@ -604,27 +648,10 @@ def _parse_interview_locally(text: str) -> InterviewEvent:
     if role_match:
         role = role_match.group(1).strip()
 
-    # Date extraction (supports YYYY-MM-DD or "23 December 2026" / "Dec 23, 2026")
-    parsed_date: Optional[str] = None
-    iso_m = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", text)
-    if iso_m:
-        parsed_date = iso_m.group(1)
-    else:
-        dmy_m = re.search(r"\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*(20\d{2})?\b", text, re.I)
-        if dmy_m:
-            day = int(dmy_m.group(1))
-            mon = dmy_m.group(2)[:3].title()
-            yr = int(dmy_m.group(3) or date.today().year)
-            parsed_date = datetime.strptime(f"{day} {mon} {yr}", "%d %b %Y").strftime("%Y-%m-%d")
-        else:
-            mdy_m = re.search(r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{1,2})\s*,?\s*(20\d{2})?\b", text, re.I)
-            if mdy_m:
-                mon = mdy_m.group(1)[:3].title()
-                day = int(mdy_m.group(2))
-                yr = int(mdy_m.group(3) or date.today().year)
-                parsed_date = datetime.strptime(f"{day} {mon} {yr}", "%d %b %Y").strftime("%Y-%m-%d")
-
+    needs_check: list[str] = []
+    parsed_date = _find_interview_date(text)
     if not parsed_date:
+        needs_check.append("date")
         parsed_date = (date.today() + timedelta(days=3)).isoformat()
 
     # Time extraction (supports 2:30 PM, 14:30, 3pm)
@@ -650,6 +677,8 @@ def _parse_interview_locally(text: str) -> InterviewEvent:
             dt_end = dt_start + timedelta(minutes=45)
             start_time = dt_start.strftime("%H:%M")
             end_time = dt_end.strftime("%H:%M")
+        else:
+            needs_check.append("start_time")
 
     link_m = re.search(r"https?://\S+", text)
     if link_m:
@@ -675,6 +704,7 @@ def _parse_interview_locally(text: str) -> InterviewEvent:
             "Test your microphone/link 10 minutes early.",
             "Prepare 2 thoughtful questions to ask the interviewer.",
         ],
+        needs_check=needs_check,
     )
 
 
