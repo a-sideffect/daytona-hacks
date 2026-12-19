@@ -2,15 +2,15 @@
 // Only places, parks, water, roads and train lines are drawn, so the pins stand out.
 (() => {
   const C = {
-    land: "#f6f7f6",
-    built: "#eff1ef",
-    park: "#dcebdd",
-    water: "#cfe0e8",
+    land: "#f8f7f2",
+    built: "#f1f0ea",
+    park: "#c9e8c4",
+    water: "#a9d8ee",
     road: "#ffffff",
-    roadEdge: "#dfe3e1",
+    roadEdge: "#dddcd3",
     rail: "#b9c2bf",
     text: "#5b6763",
-    waterText: "#587988",
+    waterText: "#2b6480",
   };
   const FONT = ["Noto Sans Regular"];
   const width = (...stops) => ["interpolate", ["exponential", 1.5], ["zoom"], ...stops];

@@ -124,12 +124,12 @@
       <div id="view-list" class="view">
         <div class="panel-head">
           <h2 id="results-count" aria-live="polite">Loading...</h2>
-          <select id="sort-select" aria-label="Sort results">
-            <option value="match">Best match</option>
-            <option value="distance">Nearest</option>
-            <option value="deadline">Closing soon</option>
-          </select>
         </div>
+        <fieldset class="sort" aria-label="Sort results">
+          <label><input type="radio" name="sort" value="match" checked />Best match</label>
+          <label><input type="radio" name="sort" value="distance" />Nearest</label>
+          <label><input type="radio" name="sort" value="deadline" />Closing soon</label>
+        </fieldset>
         <p id="intent-banner" class="intent" hidden></p>
         <div id="results-list" class="results"></div>
         <footer class="powered">

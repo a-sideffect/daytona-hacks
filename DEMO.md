@@ -2,7 +2,7 @@
 
 ## 0:00 – 0:20 | Hook & Problem
 - **Say:** "Students have to search ten scattered sites full of roles asking for 3+ years of experience. **NextStep Map** puts education, internships, entry-level roles, and student jobs on one interactive map — and takes them all the way from discovery to showing up for the interview."
-- **Show:** `http://localhost:8000` with Singapore pins marked by type and the starting point on NUS Kent Ridge.
+- **Show:** `http://localhost:8000` with Singapore pins colored by type and the starting point on NUS Kent Ridge.
 
 ## 0:20 – 0:50 | Natural-Language Search + Sponsor Map
 - Click the search box and pick **"Paid design internship for a second-year student"** (`"I'm a second-year student looking for a paid design internship near me"`).

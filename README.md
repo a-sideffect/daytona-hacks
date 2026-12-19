@@ -102,7 +102,7 @@ python -m app.cli parse-interview --text "Interview with PixelKopi Studio on 23 
 
 ## Features at a Glance
 
-- **City-Map Discovery:** 28 curated Singapore opportunities across **Education**, **Internships**, **Entry-level**, and **Student jobs**, each with its own icon. Nearby pins group together until you zoom in. Click anywhere on the map (or drag your pin) to move your starting point, and set a distance under **Filters**. The map uses [OpenFreeMap](https://openfreemap.org) and needs no API key.
+- **City-Map Discovery:** 28 curated Singapore opportunities across **Education**, **Internships**, **Entry-level**, and **Student jobs**, each with its own icon and color. Nearby pins group together until you zoom in. Click anywhere on the map (or drag your pin) to move your starting point, and set a distance under **Filters**. The map uses [OpenFreeMap](https://openfreemap.org) and needs no API key.
 - **Natural-Language Search:** Type what you want in your own words and inspect both the parsed intent and the **Pipeline Trace** (**See how this search ran**, below the results).
 - **Transparent Match Breakdown:** Shows match score, distance, deadline urgency, why it fits, what you may be missing, and an encouraging coach tip.
 - **Human-in-the-Loop Application Helper:** Generates a tailored starter application draft and checklist — requires explicit checkbox review & approval before copying.

@@ -192,7 +192,7 @@
         icon: L.divIcon({
           className: "",
           html: single
-            ? `<div class="pin${active ? " is-active" : ""}">${icon(single.type)}</div>`
+            ? `<div class="pin${active ? " is-active" : ""}" data-type="${escapeHtml(single.type)}">${icon(single.type)}</div>`
             : `<div class="pin pin-group">${items.length}</div>`,
           iconSize: [32, 32],
         }),
@@ -301,7 +301,7 @@
         fields: field ? [field] : [],
         paid: paid === "" ? null : paid === "true",
         work_modes: workMode ? [workMode] : [],
-        sort_by: el("sort-select").value,
+        sort_by: document.querySelector('[name="sort"]:checked').value,
         demo_mode: el("demo-mode-toggle").checked,
       });
       if (seq !== searchSeq) return; // a newer search has started
@@ -337,8 +337,8 @@
 
   function rowHtml(m, showMatch) {
     return `
-      <button type="button" class="result-row" data-id="${escapeHtml(m.id)}">
-        ${icon(m.type)}
+      <button type="button" class="result-row" data-type="${escapeHtml(m.type)}" data-id="${escapeHtml(m.id)}">
+        <span class="badge">${icon(m.type)}</span>
         <span>
           <span class="result-title">${escapeHtml(m.title)}</span>
           <span class="result-org">${escapeHtml(m.organization)}, ${escapeHtml(m.neighborhood)}</span>
@@ -376,7 +376,7 @@
     el("field-select").value = "";
     el("paid-select").value = "";
     el("mode-select").value = "";
-    el("sort-select").value = "match";
+    document.querySelector('[name="sort"][value="match"]').checked = true;
     el("distance-range").value = String(MAX_DISTANCE);
     state.activeTypes = new Set(ALL_TYPES);
     document.querySelectorAll(".type").forEach((b) => b.setAttribute("aria-pressed", "true"));
@@ -398,7 +398,7 @@
         <p class="org">${escapeHtml(m.organization)}, ${escapeHtml(m.neighborhood)}</p>
 
         <dl class="facts">
-          <dt>Type</dt><dd>${TYPE_LABELS[m.type] || ""}, ${escapeHtml(m.field)}</dd>
+          <dt>Type</dt><dd data-type="${escapeHtml(m.type)}"><span class="badge-text">${TYPE_LABELS[m.type] || ""}</span>, ${escapeHtml(m.field)}</dd>
           <dt>Pay</dt><dd>${escapeHtml(m.compensation)}</dd>
           <dt>Work mode</dt><dd>${MODE_LABELS[m.work_mode] || escapeHtml(m.work_mode)}</dd>
           <dt>Distance</dt><dd>${m.distance_km.toFixed(1)} km from your starting point</dd>
@@ -710,9 +710,10 @@
     })
   );
 
-  for (const id of ["field-select", "paid-select", "mode-select", "sort-select", "demo-mode-toggle", "distance-range"]) {
+  for (const id of ["field-select", "paid-select", "mode-select", "demo-mode-toggle", "distance-range"]) {
     el(id).addEventListener("change", () => runSearch());
   }
+  document.querySelectorAll('[name="sort"]').forEach((r) => r.addEventListener("change", () => runSearch()));
   el("distance-range").addEventListener("input", updateRadius);
   el("location-select").addEventListener("change", (e) => {
     if (e.target.value === "custom") return;
