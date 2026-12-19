@@ -420,8 +420,9 @@ dialog textarea + .row { margin-top: 12px; }
   .search { order: 3; flex-basis: 100%; max-width: none; }
   .search input, select, textarea, input[type="text"], input[type="password"] { font-size: 16px; }
   .filters { padding: 12px 16px; }
-  .types { width: calc(100% + 32px); margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
-  .type { flex: none; }
+  .types { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .type { justify-content: center; min-height: 40px; }
+  .link { min-height: 44px; }
   .filter-tools { width: 100%; }
   .filter-tools .field-inline { flex: 1; }
   .filter-tools .field-inline select { flex: 1; }
@@ -437,8 +438,19 @@ dialog textarea + .row { margin-top: 12px; }
   dialog { padding: 20px; }
 }
 
+.xs-only { display: none; }
+
 @media (max-width: 400px) {
   .brand { font-size: 17px; }
+}
+
+@media (max-width: 370px) {
+  .topbar { flex-wrap: wrap; column-gap: 0; }
+  .actions > .btn, .actions summary { padding: 0 6px; }
+  /* Saved becomes its bookmark, so the name and the tools share one row */
+  .xs-only { display: inline; }
+  .xs-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #saved-btn { gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
