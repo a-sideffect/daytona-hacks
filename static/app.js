@@ -408,6 +408,7 @@
         <div class="row">
           <button id="toggle-save-btn" type="button" class="btn"></button>
           <a href="${escapeHtml(m.apply_url)}" target="_blank" rel="noopener" class="btn">Official page</a>
+          ${m.days_left >= 0 ? `<a href="${escapeHtml(deadlineCalendarUrl(m))}" target="_blank" rel="noopener" class="btn">Add deadline to calendar</a>` : ""}
         </div>
 
         <section>
@@ -438,6 +439,12 @@
           </div>
           <div id="draft-output" aria-live="polite"></div>
         </section>
+
+        <section>
+          <h3>Invited to an interview?</h3>
+          <p class="muted">Put it in your Google Calendar with the details filled in.</p>
+          <div class="row"><button id="job-invite-btn" type="button" class="btn">Add invitation</button></div>
+        </section>
       </article>`;
 
     const saveBtn = el("toggle-save-btn");
@@ -454,6 +461,7 @@
     });
     el("view-detail").querySelector("[data-back]").addEventListener("click", goBack);
     el("draft-apply-btn").addEventListener("click", () => generateDraft(m));
+    el("job-invite-btn").addEventListener("click", () => openInvitation(m));
 
     el("map-hint").hidden = true;
     showView("detail");
@@ -542,52 +550,145 @@
   }
 
   // ── Interview ──────────────────────────────────────────────────────────────
+  const EVENT_TIMEZONE = "Asia/Singapore";
+  let eventExtras = { company: "", role: "", prep_tips: [] };
+
+  // Opens a prefilled Google Calendar event. The student presses Save there, so no account access is needed.
+  function googleCalendarUrl({ title, dates, details = "", location = "" }) {
+    const params = new URLSearchParams({ action: "TEMPLATE", text: title, dates, ctz: EVENT_TIMEZONE, details, location });
+    return `https://calendar.google.com/calendar/render?${params.toString().replaceAll("+", "%20")}`;
+  }
+
+  function deadlineCalendarUrl(m) {
+    const next = new Date(`${m.deadline}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    const compact = (iso) => iso.replaceAll("-", "");
+    return googleCalendarUrl({
+      title: `Apply by today: ${m.title}, ${m.organization}`,
+      dates: `${compact(m.deadline)}/${compact(next.toISOString().slice(0, 10))}`,
+      details: `${m.how_to_apply}\n\n${m.apply_url}`,
+    });
+  }
+
+  function setEventStatus(text) {
+    el("interview-status").textContent = text;
+    el("interview-status").hidden = !text;
+  }
+
+  function fillEvent({ title = "", date = "", start = "", end = "", place = "", company = "", role = "", tips = [] } = {}) {
+    el("event-title").value = title;
+    el("event-date").value = date;
+    el("event-start").value = start;
+    el("event-end").value = end;
+    el("event-place").value = place;
+    eventExtras = { company, role, prep_tips: tips };
+    el("event-tips").innerHTML = tips.length ? `<h3>Prepare</h3>${listHtml(tips)}` : "";
+  }
+
+  function openInvitation(m) {
+    el("interview-text").value = "";
+    setEventStatus("");
+    fillEvent(m ? { title: `Interview: ${m.title} @ ${m.organization}`, company: m.organization, role: m.title } : {});
+    el("interview-modal").showModal();
+  }
+
+  // Returns the event in the form, or null after pointing out what is missing
+  function readEvent() {
+    const end = el("event-end");
+    end.setCustomValidity(end.value && end.value <= el("event-start").value ? "The end time must be after the start time" : "");
+    if (!el("event-form").reportValidity()) return null;
+    return {
+      ...eventExtras,
+      title: el("event-title").value.trim(),
+      date: el("event-date").value,
+      start_time: el("event-start").value,
+      end_time: end.value,
+      timezone: EVENT_TIMEZONE,
+      location_or_link: el("event-place").value.trim(),
+    };
+  }
+
+  function addToGoogle(e) {
+    e.preventDefault();
+    const ev = readEvent();
+    if (!ev) return;
+    const stamp = (time) => `${ev.date.replaceAll("-", "")}T${time.replace(":", "")}00`;
+    const url = googleCalendarUrl({
+      title: ev.title,
+      dates: `${stamp(ev.start_time)}/${stamp(ev.end_time)}`,
+      details: ev.prep_tips.length ? `Prep tips:\n- ${ev.prep_tips.join("\n- ")}` : "",
+      location: ev.location_or_link,
+    });
+    window.open(url, "_blank", "noopener");
+    showToast("Press Save in Google Calendar to finish");
+  }
+
+  async function downloadIcs() {
+    const ev = readEvent();
+    if (!ev) return;
+    try {
+      const res = await fetch("/api/calendar.ics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ev),
+      });
+      if (!res.ok) throw new Error(`calendar.ics returned ${res.status}`);
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nextstep-interview.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Calendar file downloaded with a 30-minute reminder");
+    } catch (err) {
+      console.error(err);
+      showToast("The calendar file could not be created");
+    }
+  }
+
+  async function previewReminder() {
+    const ev = readEvent();
+    if (!ev) return;
+    const text = `${ev.title}, ${dateText(ev.date)} at ${ev.start_time}`;
+    if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Interview reminder (preview)", { body: text });
+    }
+    showToast(`Preview: ${text}`);
+  }
+
   async function parseInterview() {
     const text = el("interview-text").value.trim();
     if (!text) {
       el("interview-text").focus();
-      showToast("Paste an invitation first");
+      setEventStatus("Paste an invitation first, or type the details below.");
       return;
     }
-    const box = el("interview-result");
-    box.hidden = false;
-    box.innerHTML = `<p class="muted">Reading the invitation...</p>`;
+    const btn = el("parse-interview-btn");
+    btn.disabled = true;
+    setEventStatus("Reading the invitation...");
     try {
-      const data = await postJson("/api/parse-interview", { text, demo_mode: el("demo-mode-toggle").checked });
-      const ev = data.event;
-      box.innerHTML = `
-        <h3>${escapeHtml(ev.title)}</h3>
-        <dl class="facts">
-          <dt>Date</dt><dd>${escapeHtml(dateText(ev.date))}</dd>
-          <dt>Time</dt><dd>${escapeHtml(ev.start_time)} - ${escapeHtml(ev.end_time)} (${escapeHtml(ev.timezone)})</dd>
-          <dt>Where</dt><dd>${escapeHtml(ev.location_or_link)}</dd>
-        </dl>
-        <div class="row">
-          <a href="${escapeHtml(data.google_calendar_url)}" target="_blank" rel="noopener" class="btn btn-primary">Add to Google Calendar</a>
-          <button id="download-ics-btn" type="button" class="btn">Download .ics</button>
-          <button id="notify-btn" type="button" class="btn">Set Reminder</button>
-        </div>
-        ${ev.prep_tips?.length ? `<h3>Prepare</h3>${listHtml(ev.prep_tips)}` : ""}`;
-
-      el("download-ics-btn").addEventListener("click", () => {
-        const url = URL.createObjectURL(new Blob([data.ics_content], { type: "text/calendar;charset=utf-8" }));
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "nextstep-interview.ics";
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("Calendar file downloaded with a 30-minute reminder");
+      const { event: ev } = await postJson("/api/parse-interview", { text, demo_mode: el("demo-mode-toggle").checked });
+      const missing = ev.needs_check || [];
+      const noTime = missing.includes("start_time");
+      fillEvent({
+        title: ev.title,
+        date: missing.includes("date") ? "" : ev.date,
+        start: noTime ? "" : ev.start_time,
+        end: noTime ? "" : ev.end_time,
+        place: ev.location_or_link,
+        company: ev.company,
+        role: ev.role,
+        tips: ev.prep_tips || [],
       });
-
-      el("notify-btn").addEventListener("click", async () => {
-        if ("Notification" in window && Notification.permission === "default") await Notification.requestPermission();
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("NextStep Map Interview Reminder", { body: data.notification_preview });
-        }
-        showToast(data.notification_preview);
-      });
+      const names = [missing.includes("date") && "date", noTime && "time"].filter(Boolean).join(" or ");
+      setEventStatus(
+        names ? `We couldn't find a ${names} in this message. Please fill it in below.` : "Check these details before you add them."
+      );
     } catch {
-      box.innerHTML = `<p>The invitation could not be read. Check that it includes a date and time, then try again.</p>`;
+      setEventStatus("The invitation could not be read. You can type the details below instead.");
+    } finally {
+      btn.disabled = false;
     }
   }
 
@@ -726,7 +827,7 @@
 
   el("view-saved").querySelector("[data-back]").addEventListener("click", goBack);
   el("saved-btn").addEventListener("click", openSaved);
-  el("interview-btn").addEventListener("click", () => el("interview-modal").showModal());
+  el("interview-btn").addEventListener("click", () => openInvitation());
   el("trace-btn").addEventListener("click", openTrace);
   el("trace-link").addEventListener("click", openTrace);
   el("keys-btn").addEventListener("click", () => {
@@ -735,6 +836,10 @@
   });
   el("load-sample-interview-btn").addEventListener("click", () => (el("interview-text").value = SAMPLE_INVITE));
   el("parse-interview-btn").addEventListener("click", parseInterview);
+  el("event-form").addEventListener("submit", addToGoogle);
+  el("download-ics-btn").addEventListener("click", downloadIcs);
+  el("notify-btn").addEventListener("click", previewReminder);
+  for (const id of ["event-start", "event-end"]) el(id).addEventListener("input", () => el("event-end").setCustomValidity(""));
   el("save-keys-btn").addEventListener("click", () => saveThen(() => showToast("Keys saved")));
   el("save-verify-btn").addEventListener("click", () => saveThen(verifySponsors));
   el("verify-only-btn").addEventListener("click", verifySponsors);

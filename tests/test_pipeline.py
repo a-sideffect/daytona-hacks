@@ -99,3 +99,21 @@ def test_parse_interview_generates_gcal_and_ics():
     assert "BEGIN:VCALENDAR" in res.ics_content
     assert "BEGIN:VALARM" in res.ics_content
     assert "meet.google.com" in res.event.location_or_link
+
+
+def test_interview_without_date_or_time_is_flagged():
+    res = parse_interview_invitation(
+        InterviewParseRequest(text="We would love to interview you soon!", demo_mode=True)
+    )
+    assert res.event.needs_check == ["date", "start_time"]
+
+
+def test_interview_date_without_year_uses_next_occurrence():
+    from datetime import date
+
+    from app.pipeline import _find_interview_date
+
+    today = date(2026, 12, 19)
+    assert _find_interview_date("Interview on 5 January at 3pm", today) == "2027-01-05"
+    assert _find_interview_date("Interview on Dec 23rd at 3pm", today) == "2026-12-23"
+    assert _find_interview_date("Interview on 31 February", today) is None

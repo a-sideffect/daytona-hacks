@@ -106,7 +106,7 @@ python -m app.cli parse-interview --text "Interview with PixelKopi Studio on 23 
 - **Natural-Language Search:** Type what you want in your own words and inspect both the parsed intent and the **Pipeline Trace** (**See how this search ran**, below the results).
 - **Transparent Match Breakdown:** Shows match score, distance, deadline urgency, why it fits, what you may be missing, and an encouraging coach tip.
 - **Human-in-the-Loop Application Helper:** Generates a tailored starter application draft and checklist — requires explicit checkbox review & approval before copying.
-- **Interview Invite → Google Calendar:** Paste an interview email to extract date/time/link, open a prefilled Google Calendar event, download an `.ics` file with a 30-minute reminder, and trigger a browser notification preview.
+- **Interview Invite → Google Calendar:** Paste an interview email to extract date/time/link (or type them), check and edit the details, open a prefilled Google Calendar event, download an `.ics` file with a 30-minute reminder, and trigger a browser notification preview.
 
 ## Demo Script
 

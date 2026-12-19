@@ -42,7 +42,7 @@
 
     <nav class="actions" aria-label="Your tools">
       <button id="saved-btn" type="button" class="btn">Saved <span id="saved-count" class="count">0</span></button>
-      <button id="interview-btn" type="button" class="btn"><span class="wide">Add interview</span><span class="narrow">Interview</span></button>
+      <button id="interview-btn" type="button" class="btn"><span class="wide">Add invitation</span><span class="narrow">Invitation</span></button>
       <details class="menu">
         <summary class="btn">More <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg></summary>
         <div class="menu-body menu-right">
@@ -156,14 +156,38 @@
 
   <dialog id="interview-modal" aria-labelledby="interview-title">
     <button class="dialog-close" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
-    <h2 id="interview-title">Add an interview to your calendar</h2>
-    <p class="muted">Paste the invitation. We'll pick out the date, time and link for you to check.</p>
-    <textarea id="interview-text" rows="5" aria-label="Interview invitation" placeholder="Paste an interview invite here"></textarea>
+    <h2 id="interview-title">Add an invitation to Google Calendar</h2>
+    <p class="muted">Paste the message to fill in the details, or type them yourself.</p>
+    <textarea id="interview-text" rows="4" aria-label="Interview invitation" placeholder="Paste the invitation here"></textarea>
     <div class="row">
-      <button id="parse-interview-btn" type="button" class="btn btn-primary">Recognize Interview</button>
+      <button id="parse-interview-btn" type="button" class="btn">Read invitation</button>
       <button id="load-sample-interview-btn" type="button" class="btn btn-text">Load Sample Invite</button>
     </div>
-    <div id="interview-result" class="result" hidden></div>
+    <p id="interview-status" class="form-status" role="status" hidden></p>
+
+    <form id="event-form" class="event-form">
+      <label class="field span">Title
+        <input id="event-title" type="text" required />
+      </label>
+      <label class="field">Date
+        <input id="event-date" type="date" required />
+      </label>
+      <label class="field">Starts (SGT)
+        <input id="event-start" type="time" required />
+      </label>
+      <label class="field">Ends
+        <input id="event-end" type="time" required />
+      </label>
+      <label class="field span">Place or meeting link
+        <input id="event-place" type="text" />
+      </label>
+      <div class="row span">
+        <button type="submit" class="btn btn-primary">Add to Google Calendar</button>
+        <button id="download-ics-btn" type="button" class="btn">Download .ics</button>
+        <button id="notify-btn" type="button" class="btn">Preview reminder</button>
+      </div>
+    </form>
+    <div id="event-tips"></div>
   </dialog>
 
   <dialog id="trace-modal" aria-labelledby="trace-title">

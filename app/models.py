@@ -118,6 +118,8 @@ class InterviewEvent(BaseModel):
     timezone: str = "Asia/Singapore"
     location_or_link: str
     prep_tips: list[str] = Field(default_factory=list)
+    # Fields the invitation did not state, so their values are placeholders the student must fill in
+    needs_check: list[str] = Field(default_factory=list)
 
 
 class InterviewParseResponse(BaseModel):

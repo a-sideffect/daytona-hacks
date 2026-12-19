@@ -21,7 +21,7 @@
 
 ## 1:40 – 2:30 | Tailored Application (Human Approval) & Interview Calendar
 - In the side panel, click **Draft Tailored Application** → show the generated note + checklist → highlight the **mandatory approval checkbox** before **Approve & Copy Draft** unlocks.
-- Click **Add interview** → **Load Sample Invite** → **Recognize Interview** → show the extracted date/time/Google Meet link, **Add to Google Calendar**, **Download `.ics`**, and **Set Reminder**.
+- Click **Add invitation** → **Load Sample Invite** → **Read invitation** → show the filled-in, editable date/time/Google Meet link, **Add to Google Calendar**, **Download `.ics`**, and **Preview reminder**.
 
 ## 2:30 – 3:00 | Open Source & Wrap
 - **Say:** "The entire repo is open-sourced under the **MIT License**, comes with offline mocked tests (`pytest -v`), zero-secret CI, and automatic Demo Mode fallback."
