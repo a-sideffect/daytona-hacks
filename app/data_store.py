@@ -120,6 +120,9 @@ def filter_opportunities(
     return results
 
 
+GAP_PENALTY = 4
+
+
 def score_opportunity(
     opp: Opportunity,
     intent: ParsedIntent,
@@ -127,70 +130,67 @@ def score_opportunity(
     days_left: int,
 ) -> tuple[int, list[str], list[str], str]:
     """Deterministic match scorer returning (score, why_it_fits, missing, coach_tip)."""
-    score = 45
+    # Score = share of the criteria the student actually specified that this role meets,
+    # so scores stay spread out instead of piling up at the cap.
+    earned = 0
+    possible = 0
     why: list[str] = []
     missing: list[str] = []
 
     if intent.types:
+        possible += 20
         if opp.type in intent.types:
-            score += 20
+            earned += 20
             why.append(f"Matches your goal: {opp.type.replace('_', ' ')}")
-        else:
-            score -= 10
-    else:
-        score += 5
 
     if intent.fields:
+        possible += 20
         if any(f.lower() == opp.field.lower() for f in intent.fields):
-            score += 20
+            earned += 20
             why.append(f"Directly in {opp.field}")
-        else:
-            score -= 10
-    else:
-        score += 5
 
     if intent.paid is not None:
+        possible += 10
         if opp.paid is intent.paid:
-            score += 10
+            earned += 10
             why.append(f"Pay preference matched ({opp.compensation})")
         else:
-            score -= 15
             missing.append("Unpaid role (credit/experience only)" if not opp.paid else "Paid role")
 
     if intent.work_modes:
+        possible += 8
         if opp.work_mode in intent.work_modes:
-            score += 8
+            earned += 8
             why.append(f"Fits {opp.work_mode.replace('_', ' ')} preference")
-        else:
-            score -= 6
 
     if intent.education_level:
+        possible += 6
         if intent.education_level in opp.education_levels:
-            score += 6
+            earned += 6
             why.append(f"Open to {intent.education_level.replace('_', ' ')} students")
         else:
-            score -= 12
             missing.append(f"Primarily aimed at {', '.join(opp.education_levels)}")
 
     if intent.year is not None and opp.min_year is not None:
+        possible += 6
         if intent.year >= opp.min_year:
-            score += 6
+            earned += 6
             why.append(f"Year {intent.year} meets Year {opp.min_year}+ requirement")
         else:
-            score -= 12
             missing.append(f"Prefers Year {opp.min_year}+ (you mentioned Year {intent.year})")
 
+    possible += 10
     if opp.work_mode == "remote":
-        score += 4
-        why.append("Remote-friendly — accessible from anywhere")
+        earned += 4
+        why.append("Remote-friendly - accessible from anywhere")
     elif distance_km <= 3.0:
-        score += 10
+        earned += 10
         why.append(f"Very close to your pin ({distance_km:.1f} km in {opp.neighborhood})")
     elif distance_km <= 8.0:
-        score += 6
+        earned += 6
         why.append(f"Short commute ({distance_km:.1f} km in {opp.neighborhood})")
     elif distance_km <= 14.0:
-        score += 2
+        earned += 2
 
     if 0 <= days_left <= 10:
         why.append(f"Deadline coming up soon ({days_left} days left)")
@@ -214,11 +214,14 @@ def score_opportunity(
         elif "excel" in req_l and "excel" not in skills_lower:
             missing.append("Show spreadsheet / data summary comfort")
 
+    # Each skill gap costs a few points, so roles you are closer to ready for rank higher
+    gap_count = sum(1 for m in dict.fromkeys(missing))
+    final_score = max(18, min(99, round(100 * (earned - GAP_PENALTY * gap_count) / possible)))
+
     # Deduplicate while preserving order
     why = list(dict.fromkeys(why))[:4]
     missing = list(dict.fromkeys(missing))[:3]
 
-    final_score = max(18, min(99, score))
     if not why:
         why.append(f"Beginner-friendly {opp.field.lower()} opportunity in {opp.neighborhood}")
 
