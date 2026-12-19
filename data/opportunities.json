@@ -1,0 +1,764 @@
+[
+  {
+    "id": "opp-001",
+    "title": "Product Design Intern (UI/UX)",
+    "organization": "PixelKopi Studio",
+    "type": "internship",
+    "field": "Design",
+    "lat": 1.2989,
+    "lng": 103.7875,
+    "neighborhood": "One-North",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 1,600 / month",
+    "education_levels": ["undergrad"],
+    "min_year": 2,
+    "summary": "Help design mobile-first student finance and transit features alongside two senior product designers.",
+    "who_for": "2nd- or 3rd-year undergraduates studying design, HCI, communications, or related fields with 1–2 class or personal UI projects.",
+    "requirements": [
+      "Currently enrolled in an undergraduate degree (Year 2+)",
+      "Basic Figma wireframing and prototyping skills",
+      "Link to a portfolio or 2 class design projects"
+    ],
+    "nice_to_have": [
+      "Familiarity with design systems or component libraries",
+      "Curiosity about user interviews and usability testing"
+    ],
+    "deadline": "2027-01-05",
+    "how_to_apply": "Submit your CV and a short note linking 2 design projects via the studio portal.",
+    "apply_url": "https://example.org/apply/pixelkopi-design-intern"
+  },
+  {
+    "id": "opp-002",
+    "title": "UX Research & Service Design Intern",
+    "organization": "CivicLab Singapore",
+    "type": "internship",
+    "field": "Design",
+    "lat": 1.3008,
+    "lng": 103.8555,
+    "neighborhood": "Bugis",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 1,400 / month",
+    "education_levels": ["undergrad"],
+    "min_year": 2,
+    "summary": "Co-design accessible neighborhood services and run rapid user interviews with commuters and seniors.",
+    "who_for": "Second-year or older students who enjoy empathy mapping, storytelling, and turning research into visual prototypes.",
+    "requirements": [
+      "Undergraduate student (Year 2 or above)",
+      "Clear written communication and note-taking",
+      "Interest in human-centered or service design"
+    ],
+    "nice_to_have": [
+      "Experience with Miro, FigJam, or Canva",
+      "Prior student club or community project"
+    ],
+    "deadline": "2027-01-12",
+    "how_to_apply": "Send a 1-page resume and one short paragraph about a local service you would redesign.",
+    "apply_url": "https://example.org/apply/civiclab-ux-intern"
+  },
+  {
+    "id": "opp-003",
+    "title": "Visual & Brand Design Intern",
+    "organization": "Kaya Collective",
+    "type": "internship",
+    "field": "Design",
+    "lat": 1.2962,
+    "lng": 103.7731,
+    "neighborhood": "NUS Kent Ridge",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 1,250 / month",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": 1,
+    "summary": "Create social campaigns, pitch-deck templates, and event graphics for student-founded startups near campus.",
+    "who_for": "University or polytechnic students with an eye for typography, color, and playful digital visuals.",
+    "requirements": [
+      "Comfortable with Figma, Illustrator, or Canva",
+      "3 visual samples (student club posters count!)",
+      "Available 2–3 days/week during semester or full-time in break"
+    ],
+    "nice_to_have": [
+      "Basic motion graphics (After Effects or Lottie)",
+      "HTML/CSS familiarity"
+    ],
+    "deadline": "2026-12-29",
+    "how_to_apply": "Upload your 3 best visuals and a quick intro note.",
+    "apply_url": "https://example.org/apply/kaya-brand-intern"
+  },
+  {
+    "id": "opp-004",
+    "title": "Interaction Design Credit-Bearing Intern",
+    "organization": "Makerspace Guild",
+    "type": "internship",
+    "field": "Design",
+    "lat": 1.3069,
+    "lng": 103.7907,
+    "neighborhood": "Buona Vista",
+    "work_mode": "in_person",
+    "paid": false,
+    "compensation": "Unpaid (Academic Credit + Stipend Meals)",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Design interactive museum kiosks and tactile learning exhibits for visiting primary school groups.",
+    "who_for": "Students seeking a credit-bearing design studio placement with real physical prototyping.",
+    "requirements": [
+      "Enrolled in a design, architecture, or media program",
+      "Willingness to sketch and test low-fidelity prototypes"
+    ],
+    "nice_to_have": [
+      "Basic Arduino or laser-cutting curiosity"
+    ],
+    "deadline": "2027-01-18",
+    "how_to_apply": "Email your portfolio PDF and academic credit letter.",
+    "apply_url": "https://example.org/apply/makerspace-ixd"
+  },
+  {
+    "id": "opp-005",
+    "title": "Software Engineering Intern (Frontend)",
+    "organization": "Merlion Cloud",
+    "type": "internship",
+    "field": "Tech",
+    "lat": 1.2981,
+    "lng": 103.7888,
+    "neighborhood": "One-North",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 2,200 / month",
+    "education_levels": ["undergrad"],
+    "min_year": 2,
+    "summary": "Ship real React and TypeScript dashboard features for a developer observability tool used across SEA.",
+    "who_for": "Year 2+ CS, Engineering, or self-taught student builders who have built at least one web app.",
+    "requirements": [
+      "Proficiency in HTML, CSS, and JavaScript",
+      "Basic Git workflow familiarity",
+      "One personal, hackathon, or coursework project repo"
+    ],
+    "nice_to_have": [
+      "React or TypeScript exposure",
+      "Experience calling REST APIs"
+    ],
+    "deadline": "2027-01-08",
+    "how_to_apply": "Share your GitHub link and resume; no whiteboard trivia.",
+    "apply_url": "https://example.org/apply/merlion-frontend-intern"
+  },
+  {
+    "id": "opp-006",
+    "title": "Applied AI & Data Intern",
+    "organization": "PulseHealth AI",
+    "type": "internship",
+    "field": "Tech",
+    "lat": 1.2812,
+    "lng": 103.8505,
+    "neighborhood": "Marina Bay",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 2,400 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 2,
+    "summary": "Clean public health datasets, evaluate open-source LLM prompts, and build simple evaluation notebooks.",
+    "who_for": "Data science, computing, or quantitative students curious about practical, safe AI systems.",
+    "requirements": [
+      "Comfortable writing Python scripts",
+      "Understanding of basic statistics and pandas/CSV data"
+    ],
+    "nice_to_have": [
+      "Experience calling OpenAI-compatible APIs",
+      "Interest in healthcare analytics"
+    ],
+    "deadline": "2027-01-15",
+    "how_to_apply": "Submit a resume and a link to one notebook or small Python project.",
+    "apply_url": "https://example.org/apply/pulsehealth-ai-intern"
+  },
+  {
+    "id": "opp-007",
+    "title": "Climate Tech Research Intern",
+    "organization": "GreenGrid Ventures",
+    "type": "internship",
+    "field": "Sustainability",
+    "lat": 1.3185,
+    "lng": 103.8935,
+    "neighborhood": "Paya Lebar",
+    "work_mode": "remote",
+    "paid": true,
+    "compensation": "SGD 1,300 / month",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Map solar adoption incentives, urban cooling startups, and carbon-literacy programs across ASEAN.",
+    "who_for": "Any-year students passionate about sustainability, policy, or startup research.",
+    "requirements": [
+      "Strong desk research and synthesis skills",
+      "Comfort with spreadsheets and slide summaries"
+    ],
+    "nice_to_have": [
+      "Interest in clean energy or ESG reporting"
+    ],
+    "deadline": "2027-01-20",
+    "how_to_apply": "Complete the 3-question form and attach your CV.",
+    "apply_url": "https://example.org/apply/greengrid-research-intern"
+  },
+  {
+    "id": "opp-008",
+    "title": "Digital Storytelling & Video Intern",
+    "organization": "Kampong Media",
+    "type": "internship",
+    "field": "Media",
+    "lat": 1.3039,
+    "lng": 103.8318,
+    "neighborhood": "Orchard",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 1,200 / month",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": 1,
+    "summary": "Film and edit short vertical stories profiling young creators, chefs, and social entrepreneurs.",
+    "who_for": "Students who love shooting on a phone or mirrorless camera and editing punchy stories.",
+    "requirements": [
+      "Basic video editing (CapCut, Premiere, or DaVinci Resolve)",
+      "2 sample clips or social reels"
+    ],
+    "nice_to_have": [
+      "Scripting or interviewing confidence"
+    ],
+    "deadline": "2027-01-03",
+    "how_to_apply": "Send two video links and tell us your favorite SG neighborhood to film.",
+    "apply_url": "https://example.org/apply/kampong-media-intern"
+  },
+  {
+    "id": "opp-009",
+    "title": "Growth & Partnerships Intern",
+    "organization": "HawkerPass",
+    "type": "internship",
+    "field": "Business",
+    "lat": 1.2951,
+    "lng": 103.8582,
+    "neighborhood": "Bugis",
+    "work_mode": "remote",
+    "paid": false,
+    "compensation": "Unpaid (Startup Equity Shadow + Cert)",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Help onboard campus clubs and run creative referral experiments for a student meal-pass app.",
+    "who_for": "Energetic first- or second-year students wanting hands-on startup go-to-market experience.",
+    "requirements": [
+      "Friendly written outreach and organization",
+      "Active in at least one student or interest community"
+    ],
+    "nice_to_have": [
+      "Basic Notion or Google Sheets tracking"
+    ],
+    "deadline": "2027-01-25",
+    "how_to_apply": "Reply with one growth idea for reaching first-year university students.",
+    "apply_url": "https://example.org/apply/hawkerpass-growth"
+  },
+  {
+    "id": "opp-010",
+    "title": "Future Innovators UI/UX Scholarship & Bootcamp",
+    "organization": "SG Design Academy",
+    "type": "education",
+    "field": "Design",
+    "lat": 1.2998,
+    "lng": 103.8452,
+    "neighborhood": "Orchard",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "Full Fee Waiver + SGD 500 Project Grant",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "6-week mentored design sprint teaching user research, Figma systems, and portfolio storytelling.",
+    "who_for": "High schoolers, polytechnic, or early university students building their first design portfolio.",
+    "requirements": [
+      "No prior work experience required",
+      "Short statement on a problem you want to design for"
+    ],
+    "nice_to_have": [
+      "Any sketch, poster, or school slide deck"
+    ],
+    "deadline": "2027-01-10",
+    "how_to_apply": "Submit the 200-word motivation note online.",
+    "apply_url": "https://example.org/apply/sg-design-scholarship"
+  },
+  {
+    "id": "opp-011",
+    "title": "Zero-to-One AI Builder Fellowship",
+    "organization": "NUS StartIT & Partners",
+    "type": "education",
+    "field": "Tech",
+    "lat": 1.2948,
+    "lng": 103.7745,
+    "neighborhood": "NUS Kent Ridge",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "Free + SGD 1,000 Cloud Compute Credits",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 1,
+    "summary": "8-week evening cohort helping students build and launch real AI apps with mentors from local startups.",
+    "who_for": "Beginners and builders across any major who want to ship a real portfolio project.",
+    "requirements": [
+      "Commitment to one evening workshop per week",
+      "Curiosity to build something practical"
+    ],
+    "nice_to_have": [
+      "Basic Python or JavaScript experience"
+    ],
+    "deadline": "2027-01-06",
+    "how_to_apply": "Pitch a 2-sentence problem statement on the fellowship page.",
+    "apply_url": "https://example.org/apply/startit-ai-fellowship"
+  },
+  {
+    "id": "opp-012",
+    "title": "Youth Climate Leaders Grant",
+    "organization": "EcoFuture Foundation",
+    "type": "education",
+    "field": "Sustainability",
+    "lat": 1.3331,
+    "lng": 103.7436,
+    "neighborhood": "Jurong East",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 2,000 Micro-Grant",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Seed funding and mentorship for student-led campus waste, food rescue, or energy-saving pilots.",
+    "who_for": "Teams of 1–4 high school or university students with a practical sustainability idea.",
+    "requirements": [
+      "Simple 1-page project plan and timeline",
+      "Faculty advisor or club endorsement"
+    ],
+    "nice_to_have": [
+      "Rough budget breakdown"
+    ],
+    "deadline": "2027-01-22",
+    "how_to_apply": "Upload your 1-page plan and team contact info.",
+    "apply_url": "https://example.org/apply/ecofuture-grant"
+  },
+  {
+    "id": "opp-013",
+    "title": "Undergraduate Research Opportunity: Urban Mobility",
+    "organization": "Future Cities Lab",
+    "type": "education",
+    "field": "Research",
+    "lat": 1.3041,
+    "lng": 103.7731,
+    "neighborhood": "NUS Kent Ridge",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 1,000 / semester Stipend",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Analyze bike-lane usage and commuter safety data with faculty mentors using open spatial datasets.",
+    "who_for": "Curious undergrads interested in GIS, urban planning, data, or research grad school.",
+    "requirements": [
+      "Currently enrolled undergraduate student",
+      "Willingness to learn basic data visualization"
+    ],
+    "nice_to_have": [
+      "Python, R, or QGIS familiarity"
+    ],
+    "deadline": "2027-01-14",
+    "how_to_apply": "Send your unofficial transcript and a short paragraph on why cities excite you.",
+    "apply_url": "https://example.org/apply/future-cities-urop"
+  },
+  {
+    "id": "opp-014",
+    "title": "Open Intro to Product Management Course",
+    "organization": "LaunchPad SG",
+    "type": "education",
+    "field": "Business",
+    "lat": 1.3532,
+    "lng": 103.9452,
+    "neighborhood": "Tampines",
+    "work_mode": "remote",
+    "paid": false,
+    "compensation": "Free (Certificate Included)",
+    "education_levels": ["high_school", "undergrad", "grad"],
+    "min_year": null,
+    "summary": "Self-paced 4-week course covering discovery interviews, PRDs, prioritization, and mock case studies.",
+    "who_for": "Students from any background curious about tech product roles without prior experience.",
+    "requirements": [
+      "Laptop and internet access",
+      "3 hours per week"
+    ],
+    "nice_to_have": [],
+    "deadline": "2027-02-01",
+    "how_to_apply": "Enroll directly with your student email.",
+    "apply_url": "https://example.org/apply/launchpad-pm-course"
+  },
+  {
+    "id": "opp-015",
+    "title": "Student Podcast & Audio Workshop",
+    "organization": "WaveHouse Media",
+    "type": "education",
+    "field": "Media",
+    "lat": 1.3005,
+    "lng": 103.8511,
+    "neighborhood": "Bugis",
+    "work_mode": "in_person",
+    "paid": false,
+    "compensation": "Free (Studio Access Included)",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Hands-on weekend lab covering mic technique, interview flow, and quick audio editing.",
+    "who_for": "Beginners who want to launch a campus podcast, oral history, or video essay channel.",
+    "requirements": [
+      "Bring headphones and one topic idea"
+    ],
+    "nice_to_have": [],
+    "deadline": "2027-01-09",
+    "how_to_apply": "Reserve a free seat online (30 spots).",
+    "apply_url": "https://example.org/apply/wavehouse-podcast-lab"
+  },
+  {
+    "id": "opp-016",
+    "title": "Global FinTech Scholarship Info & Prep Track",
+    "organization": "FinBridge Asia",
+    "type": "education",
+    "field": "Business",
+    "lat": 1.2834,
+    "lng": 103.8514,
+    "neighborhood": "Marina Bay",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 5,000 Tuition Award",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Annual scholarship paired with mentorship for students from underrepresented backgrounds entering finance or tech.",
+    "who_for": "Full-time undergraduates showing initiative in community projects or independent learning.",
+    "requirements": [
+      "Undergraduate student in good standing",
+      "500-word essay on financial inclusion or technology"
+    ],
+    "nice_to_have": [
+      "Volunteering or leadership experience"
+    ],
+    "deadline": "2027-01-30",
+    "how_to_apply": "Submit essay and student ID verification.",
+    "apply_url": "https://example.org/apply/finbridge-scholarship"
+  },
+  {
+    "id": "opp-017",
+    "title": "Junior Product Designer (0–1 Years)",
+    "organization": "TransitMate",
+    "type": "entry_level",
+    "field": "Design",
+    "lat": 1.2995,
+    "lng": 103.7862,
+    "neighborhood": "One-North",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 3,800 – 4,400 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 3,
+    "summary": "Own end-to-end UX flows for commuter trip planning and accessibility alerts across Singapore.",
+    "who_for": "Final-year students and recent graduates with strong project thinking and zero corporate experience required.",
+    "requirements": [
+      "Portfolio with 2–3 case studies showing problem to prototype",
+      "Solid Figma auto-layout and prototyping skills"
+    ],
+    "nice_to_have": [
+      "Basic understanding of WCAG accessibility",
+      "Prior internship or capstone project"
+    ],
+    "deadline": "2027-01-19",
+    "how_to_apply": "Submit portfolio link and brief walkthrough of your favorite screen.",
+    "apply_url": "https://example.org/apply/transitmate-junior-designer"
+  },
+  {
+    "id": "opp-018",
+    "title": "Graduate Software Engineer",
+    "organization": "Nimbus Pay",
+    "type": "entry_level",
+    "field": "Tech",
+    "lat": 1.3345,
+    "lng": 103.9645,
+    "neighborhood": "Changi Business Park",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 4,500 – 5,200 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 4,
+    "summary": "Join a rotational engineering team building reliable payment APIs and internal developer tools.",
+    "who_for": "2026/2027 graduates with 0–1 years experience looking for structured mentorship.",
+    "requirements": [
+      "Foundations in Python, Java, Go, or TypeScript",
+      "Understanding of SQL and HTTP APIs",
+      "Completed degree or graduating within 6 months"
+    ],
+    "nice_to_have": [
+      "Automated testing or Docker exposure"
+    ],
+    "deadline": "2027-01-28",
+    "how_to_apply": "Upload CV and GitHub/project summary for a practical pairing interview.",
+    "apply_url": "https://example.org/apply/nimbus-grad-swe"
+  },
+  {
+    "id": "opp-019",
+    "title": "Associate Business Analyst",
+    "organization": "Harbour Insights",
+    "type": "entry_level",
+    "field": "Business",
+    "lat": 1.2804,
+    "lng": 103.8541,
+    "neighborhood": "Marina Bay",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 3,900 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 4,
+    "summary": "Turn retail and logistics data into clear weekly recommendations for APAC client teams.",
+    "who_for": "Recent graduates from any analytical or business degree who enjoy structured problem solving.",
+    "requirements": [
+      "Strong Excel / Google Sheets skills",
+      "Clear presentation and storytelling ability"
+    ],
+    "nice_to_have": [
+      "Basic SQL or Tableau/Power BI"
+    ],
+    "deadline": "2027-01-16",
+    "how_to_apply": "Apply with CV and a 1-slide summary of a recent project.",
+    "apply_url": "https://example.org/apply/harbour-associate-ba"
+  },
+  {
+    "id": "opp-020",
+    "title": "Junior Sustainability Coordinator",
+    "organization": "CleanLoop SG",
+    "type": "entry_level",
+    "field": "Sustainability",
+    "lat": 1.3351,
+    "lng": 103.7469,
+    "neighborhood": "Jurong East",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 3,400 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 4,
+    "summary": "Coordinate reusable-packaging trials with cafes, universities, and neighborhood malls.",
+    "who_for": "Graduates who want hands-on environmental impact work from day one.",
+    "requirements": [
+      "Strong coordination and email communication",
+      "Passion for circular economy projects"
+    ],
+    "nice_to_have": [
+      "Prior campus sustainability club leadership"
+    ],
+    "deadline": "2027-01-24",
+    "how_to_apply": "Send CV and two sentences on a zero-waste habit worth scaling.",
+    "apply_url": "https://example.org/apply/cleanloop-coord"
+  },
+  {
+    "id": "opp-021",
+    "title": "Entry-Level Content & Social Specialist",
+    "organization": "BentoWorks",
+    "type": "entry_level",
+    "field": "Media",
+    "lat": 1.3171,
+    "lng": 103.8921,
+    "neighborhood": "Paya Lebar",
+    "work_mode": "remote",
+    "paid": true,
+    "compensation": "SGD 3,200 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": null,
+    "summary": "Plan creator campaigns, write friendly product copy, and analyze weekly engagement across TikTok and Instagram.",
+    "who_for": "Creative recent grads or self-starters who understand modern internet storytelling.",
+    "requirements": [
+      "Strong writing and visual taste",
+      "2–3 content samples (personal accounts welcome)"
+    ],
+    "nice_to_have": [
+      "Canva, Figma, or short-form video editing"
+    ],
+    "deadline": "2027-01-11",
+    "how_to_apply": "Share your resume and 3 posts you are proud of.",
+    "apply_url": "https://example.org/apply/bentoworks-content"
+  },
+  {
+    "id": "opp-022",
+    "title": "Research Assistant (Entry-Level, Human-AI Lab)",
+    "organization": "OpenMind Research",
+    "type": "entry_level",
+    "field": "Research",
+    "lat": 1.3075,
+    "lng": 103.7885,
+    "neighborhood": "Buona Vista",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 3,600 / month",
+    "education_levels": ["undergrad", "grad"],
+    "min_year": 4,
+    "summary": "Run user studies testing educational AI interfaces with students and co-author accessible papers.",
+    "who_for": "Graduates in psychology, HCI, CS, or education curious about ethical AI.",
+    "requirements": [
+      "Coursework in research methods or statistics",
+      "Empathy and patience running participant sessions"
+    ],
+    "nice_to_have": [
+      "Experience drafting surveys or thematic coding"
+    ],
+    "deadline": "2027-01-27",
+    "how_to_apply": "Send CV and your final-year project abstract.",
+    "apply_url": "https://example.org/apply/openmind-ra"
+  },
+  {
+    "id": "opp-023",
+    "title": "Weekend UX & Creative Studio Assistant",
+    "organization": "Studio Kopi O",
+    "type": "student_job",
+    "field": "Design",
+    "lat": 1.3025,
+    "lng": 103.8548,
+    "neighborhood": "Bugis",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 15 / hour (Sat–Sun)",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Help set up design workshops, prepare prototyping kits, and digitize user-testing boards on weekends.",
+    "who_for": "Students looking for paid flexible weekend work inside a real design agency.",
+    "requirements": [
+      "Friendly and reliable on weekends",
+      "Basic Figma or Google Slides skills"
+    ],
+    "nice_to_have": [
+      "Photography for workshop recaps"
+    ],
+    "deadline": "2027-01-04",
+    "how_to_apply": "Short 5-line email introducing yourself and your weekend availability.",
+    "apply_url": "https://example.org/apply/studiokopio-assistant"
+  },
+  {
+    "id": "opp-024",
+    "title": "Campus Library Tech Helpdesk Assistant",
+    "organization": "Kent Ridge Commons",
+    "type": "student_job",
+    "field": "Tech",
+    "lat": 1.2968,
+    "lng": 103.7749,
+    "neighborhood": "NUS Kent Ridge",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 14 / hour (8–12 hrs/wk)",
+    "education_levels": ["undergrad"],
+    "min_year": 1,
+    "summary": "Assist fellow students with printing, Wi-Fi, software installs, and study-room AV equipment between classes.",
+    "who_for": "Students who want steady paid campus hours right beside lectures.",
+    "requirements": [
+      "Current enrolled student",
+      "Calm, helpful troubleshooting attitude"
+    ],
+    "nice_to_have": [
+      "Familiarity with macOS and Windows basics"
+    ],
+    "deadline": "2026-12-30",
+    "how_to_apply": "Fill out the 2-minute shift-availability form.",
+    "apply_url": "https://example.org/apply/kr-commons-helpdesk"
+  },
+  {
+    "id": "opp-025",
+    "title": "Part-Time Coding & Scratch Tutor",
+    "organization": "BrightByte Kids",
+    "type": "student_job",
+    "field": "Tech",
+    "lat": 1.3521,
+    "lng": 103.9411,
+    "neighborhood": "Tampines",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 24 / hour (flexible slots)",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Teach small groups of kids (ages 9–14) Scratch games and beginner Python on weekday evenings or weekends.",
+    "who_for": "Patient students who love explaining tech concepts simply.",
+    "requirements": [
+      "Basic Python or Scratch knowledge",
+      "Encouraging communication style"
+    ],
+    "nice_to_have": [
+      "Prior tutoring or CCA mentoring"
+    ],
+    "deadline": "2027-01-13",
+    "how_to_apply": "Send a 30-second intro video or short note explaining a loop to a 10-year-old.",
+    "apply_url": "https://example.org/apply/brightbyte-tutor"
+  },
+  {
+    "id": "opp-026",
+    "title": "Remote Student Data Labelling & QA Helper",
+    "organization": "LinguaSG",
+    "type": "student_job",
+    "field": "Research",
+    "lat": 1.3001,
+    "lng": 103.8005,
+    "neighborhood": "Buona Vista",
+    "work_mode": "remote",
+    "paid": true,
+    "compensation": "SGD 16 / hour (async)",
+    "education_levels": ["high_school", "undergrad", "grad"],
+    "min_year": null,
+    "summary": "Review short Singlish and English AI chat transcripts to improve local clarity and cultural tone.",
+    "who_for": "Students needing flexible remote income they can do around exam schedules.",
+    "requirements": [
+      "Strong attention to detail in English",
+      "Laptop and stable Wi-Fi"
+    ],
+    "nice_to_have": [
+      "Familiarity with a second local language"
+    ],
+    "deadline": "2027-01-17",
+    "how_to_apply": "Complete a 5-minute sample review exercise.",
+    "apply_url": "https://example.org/apply/linguasg-qa"
+  },
+  {
+    "id": "opp-027",
+    "title": "Campus Event & Social Media Ambassador",
+    "organization": "CivicYouth SG",
+    "type": "student_job",
+    "field": "Media",
+    "lat": 1.3052,
+    "lng": 103.8355,
+    "neighborhood": "Orchard",
+    "work_mode": "hybrid",
+    "paid": true,
+    "compensation": "SGD 15 / hour + Event Perks",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Host student pop-ups, capture quick event recaps, and share upcoming scholarships with campus peers.",
+    "who_for": "Outgoing students who know how to rally a crowd and make friendly short videos.",
+    "requirements": [
+      "Enthusiastic communicator",
+      "Comfort shooting casual vertical clips"
+    ],
+    "nice_to_have": [
+      "Active in student clubs or volunteering"
+    ],
+    "deadline": "2027-01-07",
+    "how_to_apply": "Submit your Instagram/TikTok handle or one short intro note.",
+    "apply_url": "https://example.org/apply/civicyouth-ambassador"
+  },
+  {
+    "id": "opp-028",
+    "title": "Urban Farm Weekend Market Crew",
+    "organization": "Rooftop Greens",
+    "type": "student_job",
+    "field": "Sustainability",
+    "lat": 1.3318,
+    "lng": 103.7455,
+    "neighborhood": "Jurong East",
+    "work_mode": "in_person",
+    "paid": true,
+    "compensation": "SGD 14 / hour + Fresh Produce",
+    "education_levels": ["high_school", "undergrad"],
+    "min_year": null,
+    "summary": "Help pack herbs, chat with shoppers about sustainable food, and run mini seedling demos on Saturdays.",
+    "who_for": "Students who want a fun, hands-on, screen-free paid weekend job.",
+    "requirements": [
+      "Positive energy and teamwork",
+      "Able to stand and carry light crates"
+    ],
+    "nice_to_have": [
+      "Interest in urban farming or sustainability"
+    ],
+    "deadline": "2027-01-21",
+    "how_to_apply": "Book a 10-minute chat with the farm coordinator.",
+    "apply_url": "https://example.org/apply/rooftop-greens-crew"
+  }
+]

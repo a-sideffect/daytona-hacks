@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/config/skills/neon-orchestrator/library",
+      "include_only": [
+        "hacksprint-sg-sponsors",
+        "ai-usecase-engineering",
+        "hackathon-shipping",
+        "demo-ui-polish",
+        "github-open-source-ready"
+      ]
+    },
+    {
+      "path": ".agents/skills"
+    }
+  ]
+}

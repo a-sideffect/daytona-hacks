@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextStep Map — Explore Student Opportunities Near You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🗺️</div>
+      <div>
+        <h1>NextStep Map</h1>
+        <p class="subtitle">Discover nearby education, internships &amp; student jobs</p>
+      </div>
+    </div>
+
+    <form id="search-form" class="search-wrap" role="search">
+      <input
+        id="query-input"
+        type="text"
+        placeholder="Describe what you want, e.g. I'm a second-year student looking for a paid design internship near me"
+        autocomplete="off"
+      />
+      <button id="search-btn" type="submit" class="btn btn-primary">Find Matches</button>
+    </form>
+
+    <div class="header-actions">
+      <label class="demo-toggle" title="Toggle deterministic offline Demo Mode for stage safety">
+        <input id="demo-mode-toggle" type="checkbox" checked />
+        <span>Demo Mode</span>
+      </label>
+      <button id="keys-btn" type="button" class="btn btn-ghost">🔑 Keys &amp; Verify</button>
+      <button id="saved-btn" type="button" class="btn btn-ghost">Saved (<span id="saved-count">0</span>)</button>
+      <button id="interview-btn" type="button" class="btn btn-accent">📅 Interview Invite</button>
+    </div>
+  </header>
+
+  <!-- Filter & Preset Strip -->
+  <section class="filter-strip">
+    <div class="presets-row">
+      <span class="label-small">Try:</span>
+      <button type="button" class="chip-preset" data-query="I'm a second-year student looking for a paid design internship near me">
+        Paid design internship (Yr 2)
+      </button>
+      <button type="button" class="chip-preset" data-query="Flexible paid weekend or campus student job near NUS">
+        Flexible student job near NUS
+      </button>
+      <button type="button" class="chip-preset" data-query="Free tech or AI fellowship or scholarship for undergrads">
+        Scholarships &amp; AI fellowships
+      </button>
+
+      <div class="location-picker">
+        <span class="label-small">📍 Location:</span>
+        <select id="location-select" aria-label="Preset location">
+          <option value="1.2966,103.7764">NUS Kent Ridge</option>
+          <option value="1.2994,103.7874">One-North</option>
+          <option value="1.3008,103.8555">Bugis / Central</option>
+          <option value="1.2816,103.8520">Marina Bay</option>
+          <option value="1.3040,103.8318">Orchard</option>
+          <option value="1.3332,103.7436">Jurong East</option>
+          <option value="1.3532,103.9452">Tampines</option>
+          <option value="custom">Custom map pin</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filters-row">
+      <div class="type-pills" role="group" aria-label="Filter by opportunity type">
+        <button type="button" class="type-pill pill-education active" data-type="education">🎓 Education</button>
+        <button type="button" class="type-pill pill-internship active" data-type="internship">🚀 Internship</button>
+        <button type="button" class="type-pill pill-entry_level active" data-type="entry_level">💼 Entry-Level</button>
+        <button type="button" class="type-pill pill-student_job active" data-type="student_job">⚡ Student Job</button>
+      </div>
+
+      <select id="field-select" aria-label="Field of interest">
+        <option value="">All fields</option>
+        <option value="Design">Design</option>
+        <option value="Tech">Tech</option>
+        <option value="Business">Business</option>
+        <option value="Sustainability">Sustainability</option>
+        <option value="Media">Media</option>
+        <option value="Research">Research</option>
+      </select>
+
+      <select id="paid-select" aria-label="Paid or unpaid">
+        <option value="">Paid &amp; unpaid</option>
+        <option value="true">Paid / funded only</option>
+        <option value="false">Unpaid / free</option>
+      </select>
+
+      <select id="mode-select" aria-label="Work mode">
+        <option value="">Any mode</option>
+        <option value="in_person">In person</option>
+        <option value="hybrid">Hybrid</option>
+        <option value="remote">Remote</option>
+      </select>
+
+      <label class="distance-control">
+        <span>Within <strong id="distance-label">Any</strong></span>
+        <input id="distance-range" type="range" min="2" max="26" step="2" value="26" />
+      </label>
+
+      <select id="sort-select" aria-label="Sort results">
+        <option value="match">Sort: Best match</option>
+        <option value="distance">Sort: Nearest</option>
+        <option value="deadline">Sort: Deadline soon</option>
+      </select>
+
+      <button id="reset-filters-btn" type="button" class="link-btn">Reset</button>
+    </div>
+  </section>
+
+  <!-- Slim Sponsor Telemetry Strip -->
+  <section class="sponsor-bar" aria-label="Sponsor pipeline status">
+    <div id="sponsor-pills" class="sponsor-pills">
+      <span class="sponsor-badge mode-demo">Qwen Cloud · Intent &amp; Drafting</span>
+      <span class="sponsor-badge mode-demo">Daytona · Sandbox Scoring</span>
+      <span class="sponsor-badge mode-demo">Nosana · Coach &amp; Invites</span>
+      <span class="sponsor-badge mode-ready">Alook · CLI Agent Team</span>
+    </div>
+    <div class="sponsor-right">
+      <span id="intent-banner" class="intent-banner">Showing all nearby opportunities</span>
+      <button id="keys-bar-btn" type="button" class="link-btn">Verify Sponsors</button>
+      <button id="trace-btn" type="button" class="link-btn">Pipeline Trace</button>
+    </div>
+  </section>
+
+  <!-- Main Map + Results Split -->
+  <main class="workspace">
+    <div class="map-pane">
+      <div id="map" aria-label="Interactive opportunity map"></div>
+      <div class="map-hint">Click anywhere on the map to move your starting pin</div>
+      <div class="map-legend">
+        <span><i class="dot dot-education"></i> Education</span>
+        <span><i class="dot dot-internship"></i> Internship</span>
+        <span><i class="dot dot-entry_level"></i> Entry-Level</span>
+        <span><i class="dot dot-student_job"></i> Student Job</span>
+      </div>
+    </div>
+
+    <aside class="results-pane">
+      <div class="results-header">
+        <h2 id="results-count">Loading opportunities...</h2>
+        <span id="results-subtitle" class="muted">Click any pin or card to explore</span>
+      </div>
+      <div id="results-list" class="results-list"></div>
+    </aside>
+  </main>
+
+  <!-- Opportunity Detail Drawer -->
+  <div id="detail-overlay" class="overlay hidden"></div>
+  <section id="detail-drawer" class="drawer hidden" aria-label="Opportunity details">
+    <button id="close-detail-btn" class="drawer-close" aria-label="Close details">✕</button>
+    <div id="detail-content"></div>
+  </section>
+
+  <!-- Saved Opportunities Drawer -->
+  <section id="saved-drawer" class="drawer hidden" aria-label="Saved opportunities">
+    <button id="close-saved-btn" class="drawer-close" aria-label="Close saved">✕</button>
+    <div class="drawer-body">
+      <h2>Saved Opportunities</h2>
+      <p class="muted">Your shortlist is stored locally in this browser.</p>
+      <div id="saved-list" class="saved-list"></div>
+    </div>
+  </section>
+
+  <!-- Interview Invitation -> Google Calendar Modal -->
+  <section id="interview-modal" class="modal hidden" aria-label="Interview invitation parser">
+    <button id="close-interview-btn" class="drawer-close" aria-label="Close interview tracker">✕</button>
+    <div class="drawer-body">
+      <h2>📅 Interview Invite → Google Calendar</h2>
+      <p class="muted">Paste an interview email or message. We'll recognize the date, time, and link, create a Google Calendar event, and set a reminder.</p>
+      <textarea
+        id="interview-text"
+        rows="4"
+        placeholder="Paste an interview invite here..."
+      ></textarea>
+      <div class="row-gap">
+        <button id="load-sample-interview-btn" type="button" class="btn btn-ghost">Load Sample Invite</button>
+        <button id="parse-interview-btn" type="button" class="btn btn-primary">Recognize Interview</button>
+      </div>
+      <div id="interview-result" class="interview-result hidden"></div>
+    </div>
+  </section>
+
+  <!-- Sponsor Pipeline Trace Modal -->
+  <section id="trace-modal" class="modal hidden" aria-label="Sponsor pipeline trace">
+    <button id="close-trace-btn" class="drawer-close" aria-label="Close trace">✕</button>
+    <div class="drawer-body">
+      <h2>Sponsor Pipeline Trace</h2>
+      <p class="muted">Live visibility into what Qwen Cloud, Daytona, Nosana, and Alook did on your last request.</p>
+      <div id="trace-content"></div>
+    </div>
+  </section>
+
+  <!-- Sponsor Keys & Live Verification Modal -->
+  <section id="keys-modal" class="modal hidden" aria-label="Sponsor API keys and verification">
+    <button id="close-keys-btn" class="drawer-close" aria-label="Close keys and verification">✕</button>
+    <div class="drawer-body">
+      <h2>🔑 Sponsor API Keys &amp; Verification</h2>
+      <p class="muted">Add your HackSprint SG sponsor keys to switch from Demo Mode to live execution and verify each product end-to-end. Keys stay local in your gitignored <code>.env</code> and are never echoed back in plaintext.</p>
+
+      <div class="key-grid">
+        <div class="key-field">
+          <label for="cfg-qwen-key">Qwen Cloud API Key <span id="status-qwen-key" class="muted"></span></label>
+          <input id="cfg-qwen-key" class="text-input" type="password" placeholder="sk-... (leave blank to keep current)" autocomplete="off" />
+        </div>
+        <div class="key-field">
+          <label for="cfg-qwen-model">Qwen Model</label>
+          <input id="cfg-qwen-model" class="text-input" type="text" placeholder="qwen-plus" />
+        </div>
+        <div class="key-field key-full">
+          <label for="cfg-daytona-key">Daytona API Key <span id="status-daytona-key" class="muted"></span></label>
+          <input id="cfg-daytona-key" class="text-input" type="password" placeholder="dtn_... (leave blank to keep current)" autocomplete="off" />
+        </div>
+        <div class="key-field">
+          <label for="cfg-nosana-key">Nosana API Key <span id="status-nosana-key" class="muted"></span></label>
+          <input id="cfg-nosana-key" class="text-input" type="password" placeholder="nos_... (leave blank to keep current)" autocomplete="off" />
+        </div>
+        <div class="key-field">
+          <label for="cfg-nosana-model">Nosana Model Name</label>
+          <input id="cfg-nosana-model" class="text-input" type="text" placeholder="Exact model name from dashboard" />
+        </div>
+        <div class="key-field key-full">
+          <label for="cfg-alook-url">Alook Local URL</label>
+          <input id="cfg-alook-url" class="text-input" type="text" placeholder="http://localhost:15210" />
+        </div>
+      </div>
+
+      <label class="persist-check">
+        <input id="cfg-persist-env" type="checkbox" checked />
+        <span>Save to local <code>.env</code> (gitignored — never committed)</span>
+      </label>
+
+      <div class="row-gap" style="margin-top:10px;">
+        <button id="save-keys-btn" type="button" class="btn btn-ghost">Save Keys</button>
+        <button id="save-verify-btn" type="button" class="btn btn-primary">Save &amp; Verify All Sponsors</button>
+        <button id="verify-only-btn" type="button" class="btn btn-accent">Verify Current</button>
+      </div>
+
+      <div id="verify-results" class="verify-results"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
