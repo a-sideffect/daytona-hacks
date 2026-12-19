@@ -62,6 +62,15 @@ class SponsorStepTrace(BaseModel):
     evidence: Optional[Any] = None
 
 
+class CvProfile(BaseModel):
+    """What we keep from a CV. It lives in the student's browser and never includes the CV text."""
+
+    skills: list[str] = Field(default_factory=list, max_length=80)
+    fields: list[str] = Field(default_factory=list, max_length=6)
+    education_level: Optional[Literal["high_school", "undergrad", "grad"]] = None
+    year: Optional[int] = Field(default=None, ge=1, le=4)
+
+
 class SearchRequest(BaseModel):
     query: str = ""
     lat: float = 1.2966
@@ -72,6 +81,7 @@ class SearchRequest(BaseModel):
     paid: Optional[bool] = None
     work_modes: list[WorkMode] = Field(default_factory=list)
     sort_by: Literal["match", "distance", "deadline"] = "match"
+    cv: Optional[CvProfile] = None
     demo_mode: bool = False
 
 
@@ -118,6 +128,8 @@ class InterviewEvent(BaseModel):
     timezone: str = "Asia/Singapore"
     location_or_link: str
     prep_tips: list[str] = Field(default_factory=list)
+    # Fields the invitation did not state, so their values are placeholders the student must fill in
+    needs_check: list[str] = Field(default_factory=list)
 
 
 class InterviewParseResponse(BaseModel):

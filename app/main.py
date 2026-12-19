@@ -4,14 +4,17 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from app.cv import MAX_CV_BYTES, SKILLS, CvError, build_cv_profile, extract_cv_text
 from app.data_store import filter_opportunities, load_opportunities
 from app.models import (
     ApplyDraftRequest,
     ApplyDraftResponse,
+    CvProfile,
     InterviewEvent,
     InterviewParseRequest,
     InterviewParseResponse,
@@ -51,7 +54,8 @@ def serve_index() -> FileResponse:
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Frontend static/index.html not found.")
-    return FileResponse(index_file)
+    # Always revalidate the page, so a new release's ?v= asset links are picked up
+    return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/health")
@@ -96,6 +100,26 @@ def api_opportunities(
 @app.post("/api/search", response_model=SearchResponse)
 def api_search(req: SearchRequest) -> SearchResponse:
     return run_opportunity_search(req)
+
+
+@app.get("/api/cv/skills")
+def api_cv_skills() -> list[str]:
+    return sorted(SKILLS, key=str.lower)
+
+
+@app.post("/api/cv", response_model=CvProfile)
+async def api_read_cv(request: Request) -> CvProfile:
+    """Turn an uploaded PDF or .docx (sent as the raw request body) into a short profile. Nothing is stored."""
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_CV_BYTES:
+            raise HTTPException(status_code=413, detail="This file is larger than 5 MB. Please upload a smaller one.")
+    try:
+        text = await run_in_threadpool(extract_cv_text, bytes(data))
+    except CvError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    return build_cv_profile(text)
 
 
 @app.post("/api/apply-draft", response_model=ApplyDraftResponse)
