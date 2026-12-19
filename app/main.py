@@ -54,7 +54,8 @@ def serve_index() -> FileResponse:
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Frontend static/index.html not found.")
-    return FileResponse(index_file)
+    # Always revalidate the page, so a new release's ?v= asset links are picked up
+    return FileResponse(index_file, headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/api/health")
