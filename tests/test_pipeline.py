@@ -99,3 +99,23 @@ def test_parse_interview_generates_gcal_and_ics():
     assert "BEGIN:VCALENDAR" in res.ics_content
     assert "BEGIN:VALARM" in res.ics_content
     assert "meet.google.com" in res.event.location_or_link
+
+
+def test_daytona_script_matches_local_scorer_and_scores_spread():
+    """The sandbox script and the local fallback must agree, and top matches must not all hit the cap."""
+    import json as _json
+    import subprocess
+    import sys
+
+    from app.data_store import days_until, haversine_km, load_opportunities, score_opportunity
+    from app.pipeline import _build_daytona_scoring_script, _parse_intent_locally
+
+    opps = load_opportunities()
+    intent = _parse_intent_locally("I'm a second-year student looking for a paid design internship near me")
+    script = _build_daytona_scoring_script(opps, intent, 1.2966, 103.7764)
+    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=True).stdout
+    sandbox = {row["id"]: row["match_score"] for row in _json.loads(out)}
+    for o in opps:
+        local = score_opportunity(o, intent, haversine_km(1.2966, 103.7764, o.lat, o.lng), days_until(o.deadline))[0]
+        assert sandbox[o.id] == local
+    assert len(set(sorted(sandbox.values(), reverse=True)[:3])) > 1

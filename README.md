@@ -20,7 +20,7 @@ Built for **Daytona HackSprint Singapore: End of Year Hack**.
 | Sponsor | Role in NextStep Map | Where It's Used | Env Vars |
 |---|---|---|---|
 | **Qwen Cloud** | Parses natural-language student requests into structured search filters & drafts tailored applications (`qwen-plus` via DashScope intl) | [`app/sponsors.py`](app/sponsors.py), [`app/pipeline.py`](app/pipeline.py) | `QWEN_API_KEY`, `QWEN_MODEL`, `QWEN_BASE_URL` |
-| **Daytona** | Runs a generated Python Haversine distance & eligibility scoring script inside an isolated cloud sandbox (`v0-sdk`) with guaranteed `finally: delete()` cleanup | [`app/sponsors.py`](app/sponsors.py), [`app/pipeline.py`](app/pipeline.py) | `DAYTONA_API_KEY` |
+| **Daytona** | Runs a server-built Python Haversine distance & eligibility scoring script (candidate data embedded at request time) inside an isolated cloud sandbox (`v0-sdk`) with guaranteed `finally: delete()` cleanup | [`app/sponsors.py`](app/sponsors.py), [`app/pipeline.py`](app/pipeline.py) | `DAYTONA_API_KEY` |
 | **Nosana** | Runs open-source GPU inference for encouraging student fit coaching tips and interview invitation parsing (with graceful fallback when unset) | [`app/sponsors.py`](app/sponsors.py), [`app/pipeline.py`](app/pipeline.py) | `NOSANA_API_KEY`, `NOSANA_MODEL`, `NOSANA_BASE_URL` |
 | **Alook** | Local multi-agent crew (`Scout`, `Application Coach`, `Interview Tracker`) invoking the structured CLI tool | [`app/cli.py`](app/cli.py), [`alook/agent-prompts.md`](alook/agent-prompts.md) | Runs locally on `http://localhost:15210` |
 

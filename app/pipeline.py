@@ -1,7 +1,7 @@
 """Multi-sponsor orchestration pipeline for NextStep Map.
 
 1. Qwen Cloud  -> understands natural-language student intent & drafts applications
-2. Daytona     -> safely runs Python Haversine + eligibility scoring script in sandbox
+2. Daytona     -> runs a server-built Python Haversine + eligibility scoring script in an isolated sandbox
 3. Nosana GPUs -> generates encouraging fit explanations & parses interview invites
 """
 from __future__ import annotations
@@ -14,6 +14,7 @@ from typing import Any, Callable, Optional
 from urllib.parse import quote
 
 from app.data_store import (
+    GAP_PENALTY,
     KNOWN_LOCATIONS,
     days_until,
     get_opportunity_by_id,
@@ -174,6 +175,7 @@ def _build_daytona_scoring_script(
         "lat": lat,
         "lng": lng,
         "today": date.today().isoformat(),
+        "gap_penalty": GAP_PENALTY,
         "intent": intent.model_dump(),
         "candidates": [
             {
@@ -187,6 +189,7 @@ def _build_daytona_scoring_script(
                 "education_levels": c.education_levels,
                 "min_year": c.min_year,
                 "deadline": c.deadline,
+                "requirements": c.requirements,
             }
             for c in candidates
         ],
@@ -208,19 +211,39 @@ def _build_daytona_scoring_script(
         "for c in data['candidates']:\n"
         "    d = haversine(data['lat'], data['lng'], c['lat'], c['lng'])\n"
         "    days_left = (datetime.strptime(c['deadline'], '%Y-%m-%d').date() - today).days\n"
-        "    s = 45\n"
-        "    if intent['types']: s += 20 if c['type'] in intent['types'] else -10\n"
-        "    else: s += 5\n"
-        "    if intent['fields']: s += 20 if c['field'] in intent['fields'] else -10\n"
-        "    else: s += 5\n"
-        "    if intent['paid'] is not None: s += 10 if c['paid'] is intent['paid'] else -15\n"
-        "    if intent['work_modes']: s += 8 if c['work_mode'] in intent['work_modes'] else -6\n"
-        "    if intent['education_level']: s += 6 if intent['education_level'] in c['education_levels'] else -12\n"
-        "    if intent['year'] is not None and c['min_year'] is not None: s += 6 if intent['year'] >= c['min_year'] else -12\n"
-        "    if c['work_mode'] == 'remote': s += 4\n"
-        "    elif d <= 3.0: s += 10\n"
-        "    elif d <= 8.0: s += 6\n"
-        "    elif d <= 14.0: s += 2\n"
+        "    earned, possible, gaps = 0, 0, 0\n"
+        "    if intent['types']:\n"
+        "        possible += 20; earned += 20 if c['type'] in intent['types'] else 0\n"
+        "    if intent['fields']:\n"
+        "        possible += 20; earned += 20 if c['field'].lower() in [f.lower() for f in intent['fields']] else 0\n"
+        "    if intent['paid'] is not None:\n"
+        "        possible += 10\n"
+        "        if c['paid'] is intent['paid']: earned += 10\n"
+        "        else: gaps += 1\n"
+        "    if intent['work_modes']:\n"
+        "        possible += 8; earned += 8 if c['work_mode'] in intent['work_modes'] else 0\n"
+        "    if intent['education_level']:\n"
+        "        possible += 6\n"
+        "        if intent['education_level'] in c['education_levels']: earned += 6\n"
+        "        else: gaps += 1\n"
+        "    if intent['year'] is not None and c['min_year'] is not None:\n"
+        "        possible += 6\n"
+        "        if intent['year'] >= c['min_year']: earned += 6\n"
+        "        else: gaps += 1\n"
+        "    possible += 10\n"
+        "    if c['work_mode'] == 'remote': earned += 4\n"
+        "    elif d <= 3.0: earned += 10\n"
+        "    elif d <= 8.0: earned += 6\n"
+        "    elif d <= 14.0: earned += 2\n"
+        "    skills = {x.lower() for x in intent['skills']}\n"
+        "    seen = set()\n"
+        "    for req in c['requirements']:\n"
+        "        r = req.lower()\n"
+        "        for kw in ('portfolio', 'figma', 'github', 'python', 'sql', 'excel'):\n"
+        "            if kw in r and kw not in skills:\n"
+        "                if kw not in seen: seen.add(kw); gaps += 1\n"
+        "                break\n"
+        "    s = round(100 * (earned - data['gap_penalty'] * gaps) / possible)\n"
         "    out.append({'id': c['id'], 'distance_km': d, 'days_left': days_left, 'match_score': max(18, min(99, s))})\n"
         "print(json.dumps(out))\n"
     )
@@ -338,7 +361,11 @@ def run_opportunity_search(
                     mode="live",
                     latency_ms=int((time.perf_counter() - t1) * 1000),
                     summary=f"Scored {len(parsed)} opportunities in an isolated Daytona sandbox and deleted it.",
-                    evidence={"script_lines": len(scoring_script.splitlines()), "sample_output": parsed[:3]},
+                    evidence={
+                        "script_lines": len(scoring_script.splitlines()),
+                        "script_preview": scoring_script[:420] + "...",
+                        "sample_output": parsed[:3],
+                    },
                 )
             )
         except Exception as exc:
@@ -569,7 +596,7 @@ def _parse_interview_locally(text: str) -> InterviewEvent:
     company = "Hiring Team"
     role = "Student Interview"
 
-    comp_match = re.search(r"(?:at|from|with)\s+([A-Z][A-Za-z0-9&\s]{2,28}?)(?:\s+for|\s+team|[.,!]|$)", text)
+    comp_match = re.search(r"(?:at|from|with)\s+([A-Z][A-Za-z0-9&\s]{2,28}?)(?:\s+for|\s+team|\s+on|\s+via|[.,!]|$)", text)
     if comp_match:
         company = comp_match.group(1).strip()
 
@@ -776,11 +803,14 @@ def parse_interview_invitation(
         event = _parse_interview_locally(req.text)
         traces.append(
             SponsorStepTrace(
-                sponsor="Nosana",
+                sponsor="Local parser",
                 action="Recognize interview invite",
-                mode="demo",
+                mode="demo" if demo_active else "fallback",
                 latency_ms=int((time.perf_counter() - t2) * 1000),
-                summary=f"Extracted {event.company} interview on {event.date} at {event.start_time} (demo mode).",
+                summary=(
+                    f"Extracted {event.company} interview on {event.date} at {event.start_time} "
+                    "with the built-in rule-based parser (no LLM call)."
+                ),
             )
         )
 

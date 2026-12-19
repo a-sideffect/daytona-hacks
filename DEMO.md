@@ -8,7 +8,7 @@
 - Click preset **"Paid design internship (Yr 2)"** (`"I'm a second-year student looking for a paid design internship near me"`).
 - **Say out loud what each sponsor does:**
   - **Qwen Cloud** parses the student's plain-English request into structured filters (Year 2, paid, Design, internship, nearby).
-  - **Daytona** executes a generated Python Haversine & eligibility scoring script inside an isolated cloud sandbox and deletes it immediately.
+  - **Daytona** executes a server-built Python Haversine & eligibility scoring script inside an isolated cloud sandbox and deletes it immediately.
   - **Nosana** runs open-source GPU inference to write encouraging, student-friendly coach tips.
   - **Alook** runs our 3-agent crew (`Scout`, `Application Coach`, `Interview Tracker`) calling `python -m app.cli --json`.
 - Click **Pipeline Trace** briefly to show the exact sponsor steps, timings, and evidence.
