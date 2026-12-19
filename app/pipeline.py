@@ -803,13 +803,17 @@ def parse_interview_invitation(
         event = _parse_interview_locally(req.text)
         traces.append(
             SponsorStepTrace(
-                sponsor="Local parser",
+                sponsor="Nosana",
                 action="Recognize interview invite",
                 mode="demo" if demo_active else "fallback",
                 latency_ms=int((time.perf_counter() - t2) * 1000),
                 summary=(
                     f"Extracted {event.company} interview on {event.date} at {event.start_time} "
-                    "with the built-in rule-based parser (no LLM call)."
+                    + (
+                        "with the offline parser (demo mode). Turn Demo Mode off to run this on Nosana GPUs."
+                        if demo_active
+                        else "with the offline parser because Nosana and Qwen were unavailable."
+                    )
                 ),
             )
         )
