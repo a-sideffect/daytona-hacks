@@ -13,7 +13,7 @@ Built for **Daytona HackSprint Singapore: End of Year Hack**.
 ## Problem & Solution
 
 - **Problem:** Students have to jump across scattered job boards, scholarship portals, and club announcements. Roles ask for years of experience, making it hard to see what is nearby, what they actually qualify for, and which deadlines are coming up.
-- **Solution:** **NextStep Map** feels like exploring a city, not filling out forms. Drop a pin (or pick a neighborhood), describe what you want in plain English, see color-coded opportunities with transparent match breakdowns and gaps, draft a tailored application **with mandatory human approval**, and convert interview invitations straight into Google Calendar events with reminders.
+- **Solution:** **NextStep Map** feels like exploring a city, not filling out forms. Drop a pin (or pick a neighborhood), describe what you want in plain English, see nearby opportunities with transparent match breakdowns and gaps, draft a tailored application **with mandatory human approval**, and convert interview invitations straight into Google Calendar events with reminders.
 
 ## Sponsor Tools Usage
 
@@ -86,7 +86,7 @@ uvicorn app.main:app --reload --port 8000
 # Open http://localhost:8000
 ```
 
-> **In-App Keys & Verification:** Click **🔑 Keys & Verify** in the top bar to paste your sponsor API keys directly into the app (saved locally to gitignored `.env`, never echoed back in plaintext) and run live probes with latency and proof output for each sponsor product.
+> **In-App Keys & Verification:** Open **More > Keys & Verify** in the top bar to paste your sponsor API keys directly into the app (saved locally to gitignored `.env`, never echoed back in plaintext) and run live probes with latency and proof output for each sponsor product.
 
 ### Use with Alook Agent Team (Optional)
 
@@ -102,8 +102,8 @@ python -m app.cli parse-interview --text "Interview with PixelKopi Studio on 23 
 
 ## Features at a Glance
 
-- **City-Map Discovery:** 28 curated Singapore opportunities across **Education** (indigo), **Internship** (emerald), **Entry-Level** (amber), and **Student Job** (rose). Click anywhere on the map to move your pin and adjust the distance radius ring.
-- **Natural-Language Search:** Type what you want in your own words and inspect both the parsed intent and the **Pipeline Trace**.
+- **City-Map Discovery:** 28 curated Singapore opportunities across **Education**, **Internships**, **Entry-level**, and **Student jobs**, each with its own icon. Nearby pins group together until you zoom in. Click anywhere on the map (or drag your pin) to move your starting point, and set a distance under **Filters**. The map uses [OpenFreeMap](https://openfreemap.org) and needs no API key.
+- **Natural-Language Search:** Type what you want in your own words and inspect both the parsed intent and the **Pipeline Trace** (**See how this search ran**, below the results).
 - **Transparent Match Breakdown:** Shows match score, distance, deadline urgency, why it fits, what you may be missing, and an encouraging coach tip.
 - **Human-in-the-Loop Application Helper:** Generates a tailored starter application draft and checklist — requires explicit checkbox review & approval before copying.
 - **Interview Invite → Google Calendar:** Paste an interview email to extract date/time/link, open a prefilled Google Calendar event, download an `.ics` file with a 30-minute reminder, and trigger a browser notification preview.
