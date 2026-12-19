@@ -16,6 +16,7 @@
 
 ## 0:50 – 1:40 | Interactive Map Exploration & Match Breakdown
 - Click anywhere on the map (e.g., near Bugis or One-North) to show instant pin repositioning and distance recalculation.
+- Click **Upload CV**, choose a PDF or Word file, check the skills it found, then **Show jobs that fit me**. The list splits into good fits and other opportunities. Click **My CV > Remove my CV** to go back.
 - Open **Product Design Intern (UI/UX) @ PixelKopi Studio**.
 - Point out: deadline, the distance line on the map, match score, **"Why it fits"**, **"What you may be missing"**, and the encouraging coach tip.
 

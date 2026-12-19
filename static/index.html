@@ -23,6 +23,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></symbol>
   </svg>
 
@@ -41,6 +42,7 @@
     </form>
 
     <nav class="actions" aria-label="Your tools">
+      <button id="cv-btn" type="button" class="btn wide-only">Upload CV</button>
       <button id="saved-btn" type="button" class="btn">Saved <span id="saved-count" class="count">0</span></button>
       <button id="interview-btn" type="button" class="btn"><span class="wide">Add invitation</span><span class="narrow">Invitation</span></button>
       <details class="menu">
@@ -125,6 +127,7 @@
         <div class="panel-head">
           <h2 id="results-count" aria-live="polite">Loading...</h2>
         </div>
+        <div id="cv-card" class="cv-card"></div>
         <fieldset class="sort" aria-label="Sort results">
           <label><input type="radio" name="sort" value="match" checked />Best match</label>
           <label><input type="radio" name="sort" value="distance" />Nearest</label>
@@ -153,6 +156,58 @@
       <p id="map-hint" class="map-hint">Click the map to set your starting point</p>
     </div>
   </main>
+
+  <dialog id="cv-modal" aria-labelledby="cv-title">
+    <button class="dialog-close" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>
+    <h2 id="cv-title">Find jobs that fit your CV</h2>
+    <p class="muted">We compare your skills, studies and year with every opportunity on the map.</p>
+
+    <label id="cv-drop" class="cv-drop">
+      <input id="cv-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+      <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+      <strong id="cv-drop-title">Choose your CV or drop it here</strong>
+      <span class="muted">PDF or Word (.docx), up to 5 MB</span>
+    </label>
+    <p id="cv-status" class="form-status" role="status" hidden></p>
+
+    <form id="cv-form" class="cv-form" hidden>
+      <div class="cv-selects">
+        <label class="field">Studies
+          <select id="cv-level">
+            <option value="">Not sure</option>
+            <option value="high_school">Pre-university or polytechnic</option>
+            <option value="undergrad">Undergraduate</option>
+            <option value="grad">Postgraduate</option>
+          </select>
+        </label>
+        <label class="field">Year
+          <select id="cv-year">
+            <option value="">Not sure</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4 or graduated</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="cv-group">
+        <legend>Fields that suit you</legend>
+        <div id="cv-fields" class="chips"></div>
+      </fieldset>
+      <fieldset class="cv-group">
+        <legend>Skills we found <span class="muted">(click any that are wrong to remove them)</span></legend>
+        <div id="cv-skills" class="chips"></div>
+        <label class="cv-add"><span class="sr-only">Add a skill we missed</span>
+          <select id="cv-add-skill"></select>
+        </label>
+      </fieldset>
+      <div class="row">
+        <button type="submit" class="btn btn-primary">Show jobs that fit me</button>
+        <button id="cv-remove" type="button" class="btn btn-text">Remove my CV</button>
+      </div>
+    </form>
+    <p class="cv-privacy">Your file is read once and not saved. Only your skills, fields, studies and year are kept, in this browser.</p>
+  </dialog>
 
   <dialog id="interview-modal" aria-labelledby="interview-title">
     <button class="dialog-close" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close" /></svg></button>

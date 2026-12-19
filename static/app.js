@@ -14,6 +14,17 @@
   const SAMPLE_INVITE =
     "Hi! We loved your Figma project and would like to invite you to an interview with PixelKopi Studio for the Product Design Intern (UI/UX) role on 23 December 2026 at 2:30 PM SGT via Google Meet: https://meet.google.com/abc-defg-hij";
 
+  const CV_FIELDS = ["Design", "Tech", "Business", "Sustainability", "Media", "Research"];
+  const GOOD_FIT = 65;
+
+  function readStoredCv() {
+    try {
+      return JSON.parse(localStorage.getItem("nextstep_cv"));
+    } catch {
+      return null;
+    }
+  }
+
   const state = {
     lat: HOME[0],
     lng: HOME[1],
@@ -23,6 +34,7 @@
     searched: false, // true once results answer a typed query, so match scores mean something
     savedIds: new Set(JSON.parse(localStorage.getItem("nextstep_saved") || "[]")),
     selected: null,
+    cv: readStoredCv(),
     returnView: "list",
   };
 
@@ -192,7 +204,7 @@
         icon: L.divIcon({
           className: "",
           html: single
-            ? `<div class="pin${active ? " is-active" : ""}" data-type="${escapeHtml(single.type)}">${icon(single.type)}</div>`
+            ? `<div class="pin${active ? " is-active" : ""}${state.cv && single.match_score < GOOD_FIT ? " is-weak" : ""}" data-type="${escapeHtml(single.type)}">${icon(single.type)}</div>`
             : `<div class="pin pin-group">${items.length}</div>`,
           iconSize: [32, 32],
         }),
@@ -301,13 +313,14 @@
         fields: field ? [field] : [],
         paid: paid === "" ? null : paid === "true",
         work_modes: workMode ? [workMode] : [],
+        cv: state.cv,
         sort_by: document.querySelector('[name="sort"]:checked').value,
         demo_mode: el("demo-mode-toggle").checked,
       });
       if (seq !== searchSeq) return; // a newer search has started
       state.matches = data.matches || [];
       state.traces = data.traces || [];
-      state.searched = Boolean(query);
+      state.searched = Boolean(query || state.cv);
       el("intent-banner").textContent = data.intent?.summary || "";
       el("intent-banner").hidden = !query || !data.intent?.summary;
 
@@ -367,7 +380,17 @@
       el("results-list").querySelector("[data-reset]").addEventListener("click", resetFilters);
       return;
     }
-    el("results-list").innerHTML = matches.map((m) => rowHtml(m, state.searched)).join("");
+    const byMatch = document.querySelector('[name="sort"]:checked').value === "match";
+    const good = matches.filter((m) => m.match_score >= GOOD_FIT);
+    const rows = (items) => items.map((m) => rowHtml(m, state.searched)).join("");
+    if (state.cv && byMatch && good.length < matches.length) {
+      const rest = matches.filter((m) => m.match_score < GOOD_FIT);
+      el("results-list").innerHTML =
+        (good.length
+          ? `<h3 class="group-title">Good fits for you (${good.length})</h3>${rows(good)}`
+          : `<p class="group-title">No strong fits with these filters. The closest ones are below.</p>`) +
+        `<h3 class="group-title">Other opportunities (${rest.length})</h3>${rows(rest)}`;
+    } else el("results-list").innerHTML = rows(matches);
     wireRows(el("results-list"), matches, "list");
   }
 
@@ -434,7 +457,7 @@
           <p class="muted">You review and approve it before anything is copied.</p>
           <div class="draft-form">
             <input id="student-name-input" type="text" aria-label="Your name (optional)" placeholder="Your name (optional)" autocomplete="name" />
-            <textarea id="student-profile-input" rows="3" aria-label="Your background" placeholder="Your background, e.g. Year 2 student, built a Figma campus app"></textarea>
+            <textarea id="student-profile-input" rows="3" aria-label="Your background" placeholder="Your background, e.g. Year 2 student, built a Figma campus app">${escapeHtml(cvBackground())}</textarea>
             <button id="draft-apply-btn" type="button" class="btn btn-primary">Draft Tailored Application</button>
           </div>
           <div id="draft-output" aria-live="polite"></div>
@@ -515,6 +538,112 @@
     } finally {
       btn.disabled = false;
     }
+  }
+
+  // ── CV matching ────────────────────────────────────────────────────────────
+  const LEVEL_TEXT = { high_school: "Pre-university", undergrad: "Undergraduate", grad: "Postgraduate" };
+
+  function renderCvCard() {
+    const { cv } = state;
+    el("cv-btn").textContent = cv ? "My CV" : "Upload CV";
+    el("cv-card").innerHTML = cv
+      ? `<p><strong>Matched to your CV</strong><br>${escapeHtml(
+          [cv.fields.join(" and "), LEVEL_TEXT[cv.education_level], cv.year && cv.education_level !== "grad" ? `Year ${cv.year}` : "", `${cv.skills.length} skills`]
+            .filter(Boolean)
+            .join(", ")
+        )}</p><button type="button" class="btn">Edit</button>`
+      : `<p><strong>Find jobs that fit you</strong><br>Upload your CV to rank them by how well you match</p><button type="button" class="btn btn-primary">Upload CV</button>`;
+    el("cv-card").querySelector("button").addEventListener("click", openCv);
+  }
+
+  function setCvStatus(text) {
+    el("cv-status").textContent = text;
+    el("cv-status").hidden = !text;
+  }
+
+  const chipHtml = (name, on) =>
+    `<label class="chip"><input type="checkbox" value="${escapeHtml(name)}"${on ? " checked" : ""} /><span>${escapeHtml(name)}</span></label>`;
+
+  function fillCvForm(cv) {
+    el("cv-form").hidden = !cv;
+    el("cv-drop-title").textContent = cv ? "Use a different CV" : "Choose your CV or drop it here";
+    if (!cv) return;
+    el("cv-level").value = cv.education_level || "";
+    el("cv-year").value = cv.year || "";
+    el("cv-fields").innerHTML = CV_FIELDS.map((f) => chipHtml(f, cv.fields.includes(f))).join("");
+    el("cv-skills").innerHTML = cv.skills.map((s) => chipHtml(s, true)).join("") || `<p class="muted">None found yet. Add yours below.</p>`;
+  }
+
+  let skillNames = null;
+
+  async function loadSkillNames() {
+    try {
+      skillNames ??= await fetch("/api/cv/skills").then((r) => r.json());
+    } catch {
+      return;
+    }
+    const shown = new Set([...el("cv-skills").querySelectorAll("input")].map((i) => i.value));
+    el("cv-add-skill").innerHTML =
+      `<option value="">Add a skill we missed</option>` +
+      skillNames.filter((s) => !shown.has(s)).map((s) => `<option>${escapeHtml(s)}</option>`).join("");
+  }
+
+  function openCv() {
+    setCvStatus("");
+    fillCvForm(state.cv);
+    el("cv-remove").hidden = !state.cv;
+    loadSkillNames();
+    el("cv-modal").showModal();
+  }
+
+  async function uploadCv(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) return setCvStatus("This file is larger than 5 MB. Please upload a smaller one.");
+    setCvStatus("Reading your CV...");
+    try {
+      const res = await fetch("/api/cv", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
+      const data = await res.json();
+      if (!res.ok) return setCvStatus(typeof data.detail === "string" ? data.detail : "This file could not be read.");
+      fillCvForm(data);
+      loadSkillNames();
+      setCvStatus("Here is what we found. Correct anything that looks wrong.");
+    } catch (err) {
+      console.error(err);
+      setCvStatus("Your CV could not be uploaded. Check that the server is running, then try again.");
+    } finally {
+      el("cv-file").value = ""; // lets the same file be chosen again
+    }
+  }
+
+  function useCv(cv) {
+    state.cv = cv;
+    if (cv) localStorage.setItem("nextstep_cv", JSON.stringify(cv));
+    else localStorage.removeItem("nextstep_cv");
+    renderCvCard();
+    el("cv-modal").close();
+    document.querySelector('[name="sort"][value="match"]').checked = true;
+    runSearch({ fit: true });
+  }
+
+  function saveCvForm(e) {
+    e.preventDefault();
+    const ticked = (id) => [...el(id).querySelectorAll("input:checked")].map((i) => i.value);
+    useCv({
+      skills: ticked("cv-skills"),
+      fields: ticked("cv-fields"),
+      education_level: el("cv-level").value || null,
+      year: Number(el("cv-year").value) || null,
+    });
+  }
+
+  // A starting point for the application draft. The student sees and edits it before it is used.
+  function cvBackground() {
+    const { cv } = state;
+    if (!cv) return "";
+    const study = { high_school: "pre-university student", undergrad: "undergraduate", grad: "postgraduate" }[cv.education_level] || "student";
+    const year = cv.year && cv.education_level === "undergrad" ? `Year ${cv.year} ` : "";
+    const skills = cv.skills.slice(0, 6).join(", ");
+    return `I am a ${year}${study}${cv.fields.length ? ` with a background in ${cv.fields.join(" and ").toLowerCase()}` : ""}.${skills ? ` My skills include ${skills}.` : ""}`;
   }
 
   // ── Saved ──────────────────────────────────────────────────────────────────
@@ -826,6 +955,24 @@
   el("reset-filters-btn").addEventListener("click", resetFilters);
 
   el("view-saved").querySelector("[data-back]").addEventListener("click", goBack);
+  el("cv-btn").addEventListener("click", openCv);
+  el("cv-file").addEventListener("change", (e) => uploadCv(e.target.files[0]));
+  el("cv-form").addEventListener("submit", saveCvForm);
+  el("cv-remove").addEventListener("click", () => useCv(null));
+  el("cv-add-skill").addEventListener("change", (e) => {
+    if (!e.target.value) return;
+    el("cv-skills").querySelector("p")?.remove();
+    el("cv-skills").insertAdjacentHTML("beforeend", chipHtml(e.target.value, true));
+    e.target.selectedOptions[0].remove();
+    e.target.value = "";
+  });
+  for (const type of ["dragenter", "dragover", "dragleave", "drop"]) {
+    el("cv-drop").addEventListener(type, (e) => {
+      e.preventDefault();
+      el("cv-drop").classList.toggle("is-over", type === "dragenter" || type === "dragover");
+      if (type === "drop") uploadCv(e.dataTransfer.files[0]);
+    });
+  }
   el("saved-btn").addEventListener("click", openSaved);
   el("interview-btn").addEventListener("click", () => openInvitation());
   el("trace-btn").addEventListener("click", openTrace);
@@ -864,6 +1011,7 @@
 
   // ── Start ──────────────────────────────────────────────────────────────────
   persistSaved();
+  renderCvCard();
   updateRadius();
   loadHealth({ setDemo: true }).then(() => runSearch({ fit: true }));
 })();

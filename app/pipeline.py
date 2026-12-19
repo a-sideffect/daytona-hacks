@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta
 from typing import Any, Callable, Optional
 from urllib.parse import quote
 
+from app.cv import score_cv_fit
 from app.data_store import (
     KNOWN_LOCATIONS,
     days_until,
@@ -374,6 +375,15 @@ def run_opportunity_search(
             dist = float(dm.get("distance_km", dist))
             left = int(dm.get("days_left", left))
             det_score = int(dm.get("match_score", det_score))
+        if req.cv:
+            cv_score, cv_why, missing, coach_tip = score_cv_fit(opp, req.cv)
+            nearby = opp.work_mode == "remote" or dist <= 5
+            if nearby:
+                cv_why.append("Remote" if opp.work_mode == "remote" else f"Close to you ({dist:.1f} km)")
+            # With a typed search too, the CV and the request each count for half
+            det_score = round((cv_score + det_score) / 2) if req.query.strip() else cv_score + (4 if nearby else 0)
+            det_score = max(5, min(99, det_score))
+            why = cv_why[:4] or [f"{opp.field} opportunity in {opp.neighborhood}"]
         matches.append(
             OpportunityMatch(
                 **opp.model_dump(),
@@ -396,7 +406,8 @@ def run_opportunity_search(
     # ── Stage 3: Nosana GPUs (Encouraging Open-Model Coach Tips) ─────────────
     t2 = time.perf_counter()
     top = matches[:3]
-    if top and not demo_active and (nosana_fn is not ask_nosana or (is_configured("NOSANA_API_KEY") and is_configured("NOSANA_MODEL"))):
+    # Gaps found in a CV stay on this server, so CV-based tips are written locally and not by Nosana
+    if top and not req.cv and not demo_active and (nosana_fn is not ask_nosana or (is_configured("NOSANA_API_KEY") and is_configured("NOSANA_MODEL"))):
         try:
             brief = json.dumps(
                 [{"id": m.id, "title": m.title, "org": m.organization, "missing": m.missing_requirements} for m in top]
@@ -446,9 +457,13 @@ def run_opportunity_search(
             SponsorStepTrace(
                 sponsor="Nosana",
                 action="Open-model fit coaching",
-                mode="demo" if top else "skipped",
+                mode="skipped" if req.cv or not top else "demo",
                 latency_ms=int((time.perf_counter() - t2) * 1000),
-                summary=f"Prepared encouraging coach tips for top {len(top)} matches (demo mode).",
+                summary=(
+                    "Not used: tips based on your CV are written on this server."
+                    if req.cv
+                    else f"Prepared encouraging coach tips for top {len(top)} matches (demo mode)."
+                ),
             )
         )
 
